@@ -181,7 +181,7 @@ export const openComicArchive = async (file: File): Promise<ArchiveLoader> => {
           dot >= 0
             ? (IMAGE_MIMES[filename.slice(dot)] ?? 'application/octet-stream')
             : 'application/octet-stream';
-        return new Blob([bytes], { type });
+        return new Blob([new Uint8Array(bytes)], { type });
       },
       getSize: (filename) => entries.find((e) => e.filename === filename)?.uncompressedSize ?? 0,
       getComment: async () => null,
