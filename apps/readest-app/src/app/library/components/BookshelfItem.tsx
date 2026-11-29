@@ -199,7 +199,7 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
         },
       },
       group: {
-        text: _('Group Books'),
+        text: _('Add to shelf'),
         action: async () => {
           if (!isSelectMode) handleSetSelectMode(true);
           if (!itemSelected) {

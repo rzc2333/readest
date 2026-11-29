@@ -143,7 +143,7 @@ describe('SelectModeActions download', () => {
     );
     expect(labels).toEqual([
       'Open',
-      'Group',
+      'Add',
       'Tag',
       'Status',
       'Details',
@@ -191,7 +191,7 @@ describe('SelectModeActions book settings', () => {
     );
     expect(labels).toEqual([
       'Open',
-      'Group',
+      'Add',
       'Tag',
       'Status',
       'Details',

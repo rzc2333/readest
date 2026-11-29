@@ -223,7 +223,7 @@ const ViewMenu: React.FC<ViewMenuProps> = ({ setIsDropdownOpen }) => {
         label={_('Bookshelves')}
         buttonClass='min-h-11'
         onClick={() => {
-          eventDispatcher.dispatch('show-bookshelves');
+          eventDispatcher.dispatch('show-custom-shelves');
           setIsDropdownOpen?.(false);
         }}
         transient

@@ -1,6 +1,8 @@
 'use client';
 
 import BookshelvesDialog from './components/BookshelvesDialog';
+import CustomShelvesDialog from './components/CustomShelvesDialog';
+import AddToShelfDialog from './components/AddToShelfDialog';
 
 import clsx from 'clsx';
 import * as React from 'react';
@@ -2116,6 +2118,8 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
         />
       )}
       <BookshelvesDialog />
+      <CustomShelvesDialog />
+      <AddToShelfDialog />
       {showBookshelf && (
         <div aria-label={_('Your Bookshelf')} className='flex min-h-0 grow flex-col'>
           <div

@@ -504,6 +504,14 @@ export interface HardwarePageTurnerSettings {
   };
 }
 
+/** A Koodo-style explicit shelf: an ordered, hand-picked list of book hashes. */
+export interface CustomShelf {
+  id: string;
+  name: string;
+  bookHashes: string[];
+  createdAt: number;
+}
+
 export interface SystemSettings {
   version: number;
   migrationVersion: number;
@@ -572,6 +580,7 @@ export interface SystemSettings {
   telemetryEnabled: boolean;
   discordRichPresenceEnabled: boolean;
   bookshelves?: BookshelfState;
+  customShelves?: CustomShelf[];
   libraryViewMode: LibraryViewModeType;
   librarySortBy: LibrarySortByType;
   /**

@@ -137,7 +137,7 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
           )}
         >
           <LuFolderPlus />
-          <div>{_('Group')}</div>
+          <div>{_('Add')}</div>
         </button>
         <button
           onClick={onTag}

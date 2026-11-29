@@ -1,10 +1,8 @@
 import LibraryEmptyState from './LibraryEmptyState';
-import LibraryImportButton from './LibraryImportButton';
 import clsx from 'clsx';
 import { MdManageSearch } from 'react-icons/md';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PiPlus } from 'react-icons/pi';
 import { useOverlayScrollbars } from 'overlayscrollbars-react';
 import 'overlayscrollbars/overlayscrollbars.css';
 import { Book, BooksGroup, type LibrarySearchConfig, ReadingStatus } from '@/types/book';
@@ -19,7 +17,6 @@ import { selectActiveBookDownloadProgress, useTransferStore } from '@/store/tran
 import { useTranslation } from '@/hooks/useTranslation';
 import { useMedianPageDurationsSecs } from '@/hooks/useMedianPageDurationSecs';
 import { useBookshelfDate } from '@/hooks/useBookshelfDate';
-import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import { navigateToLibrary, navigateToReader, showReaderWindow } from '@/utils/nav';
 import {
   canRemoveFromDeviceOnly,
@@ -28,7 +25,6 @@ import {
   ensureLibraryGroupByType,
   expandBookshelfSelection,
   getCommonGroupName,
-  findSelectedManualGroup,
   resolveCurrentShelfBooks,
   selectAbsOfflineBooks,
   selectDownloadableBooks,
@@ -86,11 +82,11 @@ import BookSettingsModal from './BookSettingsModal';
 import ShareBookDialog from './ShareBookDialog';
 import { createCollectionPack, READEST_PACK_MIME } from '@/services/pack/packService';
 import { useAuth } from '@/context/AuthContext';
-import GroupingModal from './GroupingModal';
 import TaggingModal from './TaggingModal';
 import SetStatusAlert from './SetStatusAlert';
 import { useOpenBook } from '../hooks/useOpenBook';
 import LibrarySearchResults from './LibrarySearchResults';
+import { getShelvedBookHashes } from '@/services/customShelves';
 
 export interface ContentSearchRequest {
   query: string;
@@ -201,11 +197,27 @@ const Bookshelf: React.FC<BookshelfProps> = ({
     [settings, globalSort, searchParams],
   );
   const definitions = useMemo(
-    () =>
-      storedDefinitions.map((s) => ({
-        ...s,
-        sort: resolveBookshelfSort(s, globalSort),
-      })),
+    () => {
+      const def = storedDefinitions.find((s) => s.id === 'default') ?? storedDefinitions[0];
+      if (!def) return [];
+      return [
+        {
+          ...def,
+          enabled: true,
+          exclusive: false,
+          includeExclusiveBooks: true,
+          filters: { type: 'group' as const, match: 'all' as const, children: [] },
+          useGlobalGrouping: false,
+          groupBy: 'none',
+          // Custom order is excluded by the shelf schema; fall back to the
+          // metadata sort so the single flat shelf always validates.
+          sort:
+            resolveBookshelfSort(def, globalSort).by === LibrarySortByType.Custom
+              ? { ...globalSort, by: 'updated' }
+              : resolveBookshelfSort(def, globalSort),
+        },
+      ];
+    },
     [storedDefinitions, globalSort],
   );
   const defaultShelf = definitions.find((s) => s.id === 'default')!;
@@ -235,7 +247,6 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   const [bookIdsToDelete, setBookIdsToDelete] = useState<string[]>([]);
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [showStatusAlert, setShowStatusAlert] = useState(false);
-  const [showGroupingModal, setShowGroupingModal] = useState(false);
   const [tagBookHashes, setTagBookHashes] = useState<string[] | null>(null);
   const [settingsBook, setSettingsBook] = useState<Book | null>(null);
   const [importBookUrl] = useState(searchParams?.get('url') || '');
@@ -245,7 +256,6 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   const selectAllAppliedRef = useRef(false);
   const isImportingBook = useRef(false);
   const parentAfterMove = useRef<{ groupId: string; parent: string } | null>(null);
-  const iconSize15 = useResponsiveSize(15);
   const autofocusRef = useAutoFocus<HTMLDivElement>();
   useSpatialNavigation(autofocusRef);
 
@@ -300,10 +310,14 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   // the one settings field it reads keeps unrelated settings writes from
   // re-filtering and re-sorting every shelf.
   const absServers = useABSServerStore((state) => state.servers);
+  const shelvedHashes = useMemo(() => getShelvedBookHashes(settings), [settings.customShelves]);
   const visibleBooks = useMemo(
-    () => libraryBooks.filter((book) => !book.deletedAt && !isAbsBookOrphaned(book)),
+    () =>
+      libraryBooks.filter(
+        (book) => !book.deletedAt && !isAbsBookOrphaned(book) && !shelvedHashes.has(book.hash),
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [libraryBooks, absServers, settings.absServers],
+    [libraryBooks, absServers, settings.absServers, shelvedHashes],
   );
 
   const filteredBooks = useMemo(() => {
@@ -469,6 +483,13 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   ]);
 
   useEffect(() => {
+    const onAdded = () => handleSetSelectMode(false);
+    eventDispatcher.on('added-to-shelf', onAdded);
+    return () => eventDispatcher.off('added-to-shelf', onAdded);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (isImportingBook.current) return;
     isImportingBook.current = true;
 
@@ -602,9 +623,11 @@ const Bookshelf: React.FC<BookshelfProps> = ({
     setShowDeleteAlert(true);
   };
 
-  const groupSelectedBooks = () => {
-    setShowSelectModeActions(false);
-    setShowGroupingModal(true);
+  const addSelectedToShelf = () => {
+    const hashes = expandBookshelfSelection(getSelectedBooks(), sortedBookshelfItems);
+    // The dialog is a modal overlay at the page level, so the action bar can
+    // stay put — cancelling then leaves the user exactly where they were.
+    void eventDispatcher.dispatch('show-add-to-shelf', { bookHashes: hashes });
   };
 
   const tagSelectedBooks = () => {
@@ -1196,7 +1219,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           }
           setLoading={setLoading}
           toggleSelection={(id) => toggleSelection(id, 'books' in item ? item : undefined)}
-          handleGroupBooks={groupSelectedBooks}
+          handleGroupBooks={addSelectedToShelf}
           handleBookUpload={handleBookUpload}
           handleBookDownload={handleBookDownload}
           handleBookDelete={handleBookDelete}
@@ -1217,7 +1240,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       isSelectMode,
       selectedBookSet,
       toggleSelection,
-      groupSelectedBooks,
+      addSelectedToShelf,
       handleBookUpload,
       handleBookDownload,
       handleBookDelete,
@@ -1230,37 +1253,9 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       dragDisabled,
     ],
   );
-  const lastShelf = sections.at(-1)?.definition;
-  const coverOnly = !!lastShelf?.coverOnly;
-  const importTile =
-    visibleBooks.length > 0 && lastShelf?.layout === 'grid' ? (
-      <div
-        className='bookshelf-import-item mx-0 my-2 sm:mx-4 sm:my-4'
-        style={
-          !coverOnly && lastShelf.coverFit === 'fit'
-            ? { display: 'flex', paddingBottom: `${iconSize15 + 24}px` }
-            : undefined
-        }
-      >
-        <button
-          type='button'
-          aria-label={_('Import Books')}
-          aria-haspopup='menu'
-          className={clsx(
-            'bookitem-main eink-bordered bg-base-100/50 hover:bg-base-300/50 flex aspect-28/41 w-full items-center justify-center rounded-sm',
-            'focus-visible:ring-base-content/15 focus-visible:outline-hidden focus-visible:ring-2',
-          )}
-          onClick={(event) => handleImportBooks(event.currentTarget)}
-        >
-          <PiPlus aria-hidden className='text-base-content/60 size-10' />
-        </button>
-      </div>
-    ) : undefined;
-  const importAction = !importTile ? (
-    <div className='flex justify-center px-4 py-4'>
-      <LibraryImportButton onImport={handleImportBooks} />
-    </div>
-  ) : undefined;
+  // The big plus import tile was removed: importing lives in the search bar.
+  const importTile = undefined;
+  const importAction = undefined;
 
   return (
     <div
@@ -1339,7 +1334,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           <Spinner loading />
         </div>
       )}
-      {!showGroupingModal && !tagBookHashes && isSelectMode && showSelectModeActions && (
+      {!tagBookHashes && isSelectMode && showSelectModeActions && (
         <SelectModeActions
           selectedBooks={selectedBooks}
           safeAreaBottom={safeAreaInsets?.bottom || 0}
@@ -1359,7 +1354,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           onSendNearby={sendSelectedNearby}
           canDownload={downloadableBooks.length + absOfflineBooks.length > 0}
           onOpen={openSelectedBooks}
-          onGroup={groupSelectedBooks}
+          onGroup={addSelectedToShelf}
           onTag={tagSelectedBooks}
           onDetails={openBookDetails}
           onBookSettings={openBookSettings}
@@ -1374,24 +1369,6 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       {settingsBook && (
         <ModalPortal showOverlay={false}>
           <BookSettingsModal book={settingsBook} isOpen onClose={() => setSettingsBook(null)} />
-        </ModalPortal>
-      )}
-      {showGroupingModal && selectedBooks.length > 0 && (
-        <ModalPortal>
-          <GroupingModal
-            libraryBooks={libraryBooks}
-            selectedBooks={selectedBooks}
-            parentGroupName={getGroupName(groupId) || ''}
-            renameGroupName={findSelectedManualGroup(selectedBooks, sortedBookshelfItems)?.name}
-            onCancel={() => {
-              setShowGroupingModal(false);
-              setShowSelectModeActions(true);
-            }}
-            onConfirm={() => {
-              setShowGroupingModal(false);
-              handleSetSelectMode(false);
-            }}
-          />
         </ModalPortal>
       )}
       {tagBookHashes && (
