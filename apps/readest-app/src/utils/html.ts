@@ -42,7 +42,8 @@ export async function makeHtmlBook(file: File): Promise<BookDoc> {
   const mhtml = parseMhtml(bytes);
   const html = mhtml?.html ?? new TextDecoder().decode(bytes);
   const doc = new DOMParser().parseFromString(sanitizeForParsing(html), 'text/html');
-  if (mhtml) inlineMhtmlImages(doc, mhtml);
+  const imageUrls: string[] = [];
+  if (mhtml) inlineMhtmlImages(doc, mhtml, imageUrls);
   const documentTitle = doc.title.trim();
   const language = doc.documentElement.lang.trim();
   const dirAttr = (doc.documentElement.getAttribute('dir') || doc.body.getAttribute('dir') || '')
@@ -63,7 +64,7 @@ export async function makeHtmlBook(file: File): Promise<BookDoc> {
   }
 
   const basename = file.name.replace(/\.(?:html?|xhtml|mht(?:ml)?)$/i, '');
-  return buildHtmlBook(
+  const book = buildHtmlBook(
     sanitizeHtml(parsed?.content || rawBody),
     {
       // The page's own <title> (cleaned of the site suffix by Readability) is
@@ -78,4 +79,12 @@ export async function makeHtmlBook(file: File): Promise<BookDoc> {
     null,
     dir,
   );
+  if (imageUrls.length) {
+    const destroy = book.destroy;
+    book.destroy = () => {
+      for (const url of imageUrls) URL.revokeObjectURL(url);
+      destroy?.();
+    };
+  }
+  return book;
 }

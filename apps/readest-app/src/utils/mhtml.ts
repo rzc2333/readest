@@ -121,12 +121,43 @@ export const parseMhtml = (bytes: Uint8Array): MhtmlPage | null => {
   return { html, location, resources };
 };
 
-export const inlineMhtmlImages = (doc: Document, { location, resources }: MhtmlPage) => {
+/**
+ * Inline archived images without repeating their base64 data URI in every
+ * <img>. A saved page often references the same image dozens of times; a 2 MB
+ * archive with 103 <img> tags referencing five images inflated the section
+ * XHTML to ~12 MB and froze mobile WebViews. The first reference keeps its
+ * data URI; every later reference to the same resource shares one short blob
+ * URL. The caller owns `objectUrls` and must revoke them on destroy.
+ */
+export const inlineMhtmlImages = (
+  doc: Document,
+  { location, resources }: MhtmlPage,
+  objectUrls: string[],
+) => {
+  const seen = new Set<string>();
+  const blobUrls = new Map<string, string>();
   for (const img of Array.from(doc.querySelectorAll('img[src]'))) {
     const src = img.getAttribute('src')!;
     const dataUri = resources.get(src) ?? resources.get(resolveUrl(src, location || undefined));
     if (!dataUri) continue;
-    img.setAttribute('src', dataUri);
+    if (!seen.has(dataUri)) {
+      seen.add(dataUri);
+      img.setAttribute('src', dataUri);
+    } else {
+      let url = blobUrls.get(dataUri);
+      if (!url) {
+        const comma = dataUri.indexOf(',');
+        const meta = dataUri.slice(0, comma);
+        const type = meta.slice(5, meta.indexOf(';'));
+        const binary = atob(dataUri.slice(comma + 1));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type }));
+        blobUrls.set(dataUri, url);
+        objectUrls.push(url);
+      }
+      img.setAttribute('src', url);
+    }
     // The archive holds the one image the page showed, not the srcset's others.
     img.removeAttribute('srcset');
   }

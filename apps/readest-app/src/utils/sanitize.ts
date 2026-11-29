@@ -133,9 +133,13 @@ export function sanitizeHtml(html: string, { mathMl = false } = {}): string {
       'class',
       ...(mathMl ? MATHML_ATTR : []),
     ],
-    // Drop anything that would load or run remote code.
+    // Drop anything that would load or run remote code. blob: URLs are
+    // same-origin object URLs created by the MHTML loader for archived images;
+    // the default DOMPurify allowlist rejects them.
     FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input'],
     FORBID_ATTR: ['srcset'],
+    ALLOWED_URI_REGEXP:
+      /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|blob):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
     ALLOW_DATA_ATTR: false,
   });
 }

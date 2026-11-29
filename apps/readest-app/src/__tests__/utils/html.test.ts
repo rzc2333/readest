@@ -293,6 +293,38 @@ describe('makeHtmlBook with an MHTML archive', () => {
     expect(src('Not saved')).toBe('https://example.com/img/missing.gif');
   });
 
+  it('shares one blob URL when the same archived image is referenced many times', async () => {
+    const created: string[] = [];
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = () => {
+      const url = `blob:test/${created.length}`;
+      created.push(url);
+      return url;
+    };
+    URL.revokeObjectURL = () => {};
+    try {
+      const imgs = Array.from(
+        { length: 50 },
+        (_, i) => `<img src="https://example.com/img/peak.gif" alt="p${i}">`,
+      ).join('');
+      const book = await make(
+        archive(page(`<article><h1>Repeat</h1>${prose()}${imgs}${prose()}</article>`)),
+        'repeat.mhtml',
+        '',
+      );
+      const xhtml = (await book.sections[0]!.loadText!()) ?? '';
+      // One full data URI for the first reference, one short blob URL shared
+      // by the other 49 — instead of 50 copies of the base64 payload.
+      expect((xhtml.match(/data:image\/gif;base64,/g) ?? []).length).toBe(1);
+      expect(created.length).toBe(1);
+      expect(xhtml).toContain('blob:test/0');
+    } finally {
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+    }
+  });
+
   it('recognizes the archive by its content, whatever the file is named', async () => {
     // The library stores an imported page under the HTML format's .html name.
     const book = await make(MHTML, 'Pamir.html');
