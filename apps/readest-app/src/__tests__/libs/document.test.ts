@@ -204,6 +204,25 @@ describe('DocumentLoader format probes for HTML', () => {
     }
   });
 
+  it('routes .xhtml to HTML format', async () => {
+    const file = new File([html], 'page.xhtml');
+    const { book, format } = await new DocumentLoader(file).open();
+    expect(format).toBe('HTML');
+    expect(book.sections.length).toBe(1);
+  });
+
+  it('sniffs an FB2 book saved with a .xml extension', async () => {
+    const fb2 = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<FictionBook xmlns="http://www.gribsk.ru/fictionbook/2">',
+      '<description><title-info><book-title>XML Book</book-title></title-info></description>',
+      '<body><section><p>Hello</p></section></body>',
+      '</FictionBook>',
+    ].join('');
+    const { format } = await new DocumentLoader(new File([fb2], 'book.xml')).open();
+    expect(format).toBe('FB2');
+  });
+
   it('routes .mhtml and .mht web archives to HTML format', async () => {
     const mhtml = [
       'MIME-Version: 1.0',

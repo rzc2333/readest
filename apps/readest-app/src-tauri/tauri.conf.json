@@ -156,6 +156,51 @@
         "rank": "Alternate"
       },
       {
+        "name": "CBR Archive",
+        "ext": ["cbr"],
+        "contentTypes": ["application/x-cbr", "application/vnd.comicbook-rar"],
+        "description": "Comic Book RAR Archive",
+        "mimeType": "application/vnd.comicbook+rar",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "name": "CBT Archive",
+        "ext": ["cbt"],
+        "contentTypes": ["application/x-cbt"],
+        "description": "Comic Book TAR Archive",
+        "mimeType": "application/vnd.comicbook+tar",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "name": "CB7 Archive",
+        "ext": ["cb7"],
+        "contentTypes": ["application/x-cb7", "com.readest.cb7"],
+        "description": "Comic Book 7z Archive",
+        "mimeType": "application/vnd.comicbook+7z",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "name": "XHTML Document",
+        "ext": ["xhtml"],
+        "contentTypes": ["com.readest.xhtml"],
+        "description": "XHTML file",
+        "mimeType": "application/xhtml+xml",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "name": "XML Book",
+        "ext": ["xml"],
+        "contentTypes": ["com.readest.xml"],
+        "description": "XML book file",
+        "mimeType": "application/xml",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
         "name": "PDF Document",
         "ext": ["pdf"],
         "contentTypes": ["com.adobe.pdf"],

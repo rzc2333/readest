@@ -4,6 +4,7 @@ import { configureZip } from '@/utils/zip';
 import { getOSPlatform } from '@/utils/misc';
 import { installPDFImageShrink } from '@/libs/pdfImageShrink';
 import { stripDuplicateMarker } from '@/utils/path';
+import { isComicArchiveFile, openComicArchive } from '@/libs/comicArchive';
 import type { WidePagesOptions } from '@/utils/spread';
 import * as epubcfi from 'foliate-js/epubcfi.js';
 
@@ -568,6 +569,15 @@ export class DocumentLoader {
     );
   }
 
+  private isXml(): boolean {
+    const name = this.filename.toLowerCase();
+    return (
+      name.endsWith('.xml') ||
+      this.file.type === 'text/xml' ||
+      this.file.type === 'application/xml'
+    );
+  }
+
   private isTxt(): boolean {
     // Tolerate MIME params (text/plain;charset=utf-8), uppercase extensions
     // (BOOK.TXT), and a nameless Blob — otherwise a TXT can slip onto the
@@ -595,7 +605,8 @@ export class DocumentLoader {
       name.endsWith(`.${EXTS.HTML}`) ||
       name.endsWith('.htm') ||
       name.endsWith('.mhtml') ||
-      name.endsWith('.mht')
+      name.endsWith('.mht') ||
+      name.endsWith('.xhtml')
     );
   }
 
@@ -606,6 +617,14 @@ export class DocumentLoader {
       throw new Error('File is empty');
     }
     try {
+      // CBR/CBT/CB7 are image archives decoded through the 7-Zip WASM module.
+      // They are exposed as CBZ so the rest of the reader needs no format branch.
+      if (await isComicArchiveFile(this.file)) {
+        const loader = await openComicArchive(this.file);
+        const { makeComicBook } = await import('foliate-js/comic-book.js');
+        book = await makeComicBook(loader, this.file);
+        return { book, format: 'CBZ' };
+      }
       // A raw .txt has no binary book format, so the checks below all miss and
       // `book` stays null. Convert it to EPUB in-memory first (the same
       // conversion the import path runs) and parse that. The managed library
@@ -621,6 +640,16 @@ export class DocumentLoader {
       // A saved web page (SingleFile, "Save as HTML") is rendered the same way:
       // Readability keeps the article and its inlined images, drops the chrome.
       if (this.isHtml()) {
+        const { makeHtmlBook } = await import('@/utils/html');
+        return { book: await makeHtmlBook(this.file), format: 'HTML' };
+      }
+      if (this.isXml()) {
+        const head = await this.file.slice(0, 4096).text();
+        if (/<FictionBook[\s>]/i.test(head)) {
+          const { makeFB2 } = await import('foliate-js/fb2.js');
+          book = await makeFB2(this.file);
+          return { book, format: 'FB2' };
+        }
         const { makeHtmlBook } = await import('@/utils/html');
         return { book: await makeHtmlBook(this.file), format: 'HTML' };
       }
