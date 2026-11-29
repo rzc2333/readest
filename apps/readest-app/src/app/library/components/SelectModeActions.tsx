@@ -11,6 +11,7 @@ import {
   MdLabelOutline,
   MdOutlineArchive,
   MdOutlineSettings,
+  MdOutlineRemoveCircle,
 } from 'react-icons/md';
 import { IoShareSocialOutline } from 'react-icons/io5';
 import { LuFolderPlus } from 'react-icons/lu';
@@ -49,6 +50,9 @@ interface SelectModeActionsProps {
   sendNearbyEnabled?: boolean;
   onSendNearby?: () => void;
   onPack?: () => void;
+  // Shown only on the shelves page, where removing books from the shelf is the
+  // bulk replacement for the per-cover buttons the home library never needed.
+  onRemoveFromShelf?: () => void;
   onDelete: () => void;
   onCancel: () => void;
   // Reports the popup's rendered height (including its safe-area padding) so the
@@ -73,6 +77,7 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
   sendNearbyEnabled = false,
   onSendNearby,
   onPack,
+  onRemoveFromShelf,
   onDelete,
   onCancel,
   onHeightChange,
@@ -226,6 +231,18 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
           >
             <MdOutlineArchive />
             <div>{_('Pack')}</div>
+          </button>
+        )}
+        {onRemoveFromShelf && (
+          <button
+            onClick={onRemoveFromShelf}
+            className={clsx(
+              'flex flex-col items-center justify-center gap-1',
+              !hasSelection && 'btn-disabled opacity-50',
+            )}
+          >
+            <MdOutlineRemoveCircle />
+            <div>{_('Remove from shelf')}</div>
           </button>
         )}
         <button

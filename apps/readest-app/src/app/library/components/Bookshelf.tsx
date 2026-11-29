@@ -86,7 +86,14 @@ import TaggingModal from './TaggingModal';
 import SetStatusAlert from './SetStatusAlert';
 import { useOpenBook } from '../hooks/useOpenBook';
 import LibrarySearchResults from './LibrarySearchResults';
-import { getShelvedBookHashes } from '@/services/customShelves';
+import {
+  createCustomShelf,
+  getCustomShelves,
+  getShelvedBookHashes,
+  persistCustomShelves,
+} from '@/services/customShelves';
+import { ShelfActionSheet, ShelfMenuSheet, ShelfNameSheet, ShelfSortSheet } from './ShelfSheets';
+import { MdAdd, MdClose, MdMoreVert } from 'react-icons/md';
 
 export interface ContentSearchRequest {
   query: string;
@@ -249,6 +256,16 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   const [showStatusAlert, setShowStatusAlert] = useState(false);
   const [tagBookHashes, setTagBookHashes] = useState<string[] | null>(null);
   const [settingsBook, setSettingsBook] = useState<Book | null>(null);
+  // Koodo-style shelves page: a view of the library, not a dialog, so the
+  // home long-press selection and its action bar work here unchanged.
+  const [shelfView, setShelfView] = useState(false);
+  const [shelfMenuOpen, setShelfMenuOpen] = useState(false);
+  const [nameSheet, setNameSheet] = useState<null | { kind: 'create' | 'rename'; shelfId?: string }>(
+    null,
+  );
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
+  const [actionSheetId, setActionSheetId] = useState<string | null>(null);
+  const [confirmShelfDeleteId, setConfirmShelfDeleteId] = useState<string | null>(null);
   const [importBookUrl] = useState(searchParams?.get('url') || '');
 
   // Bumped by each deletion run and by Cancel; a run stops once it is stale.
@@ -487,6 +504,12 @@ const Bookshelf: React.FC<BookshelfProps> = ({
     eventDispatcher.on('added-to-shelf', onAdded);
     return () => eventDispatcher.off('added-to-shelf', onAdded);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const show = () => setShelfView(true);
+    eventDispatcher.on('show-custom-shelves', show);
+    return () => eventDispatcher.off('show-custom-shelves', show);
   }, []);
 
   useEffect(() => {
@@ -1253,6 +1276,159 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       dragDisabled,
     ],
   );
+  const customShelves = useMemo(() => getCustomShelves(settings), [settings.customShelves]);
+  const shelvedBooks = useMemo(() => {
+    const byHash = new Map(
+      libraryBooks.filter((book) => !book.deletedAt).map((book) => [book.hash, book]),
+    );
+    return customShelves.map((shelf) => ({
+      shelf,
+      books: shelf.bookHashes
+        .map((hash) => byHash.get(hash))
+        .filter((book): book is Book => !!book),
+    }));
+  }, [customShelves, libraryBooks]);
+
+  const closeShelfView = () => {
+    setShelfView(false);
+    handleSetSelectMode(false);
+  };
+
+  const submitShelfName = (name: string) => {
+    if (!nameSheet) return;
+    const next =
+      nameSheet.kind === 'create'
+        ? [...customShelves, createCustomShelf(name)]
+        : customShelves.map((shelf) =>
+            shelf.id === nameSheet.shelfId ? { ...shelf, name } : shelf,
+          );
+    void persistCustomShelves(envConfig, settings, next);
+    setNameSheet(null);
+  };
+
+  const deleteShelf = (id: string) => {
+    void persistCustomShelves(
+      envConfig,
+      settings,
+      customShelves.filter((shelf) => shelf.id !== id),
+    );
+    setConfirmShelfDeleteId(null);
+  };
+
+  const removeSelectedFromShelves = () => {
+    const hashes = getSelectedBooks();
+    void persistCustomShelves(
+      envConfig,
+      settings,
+      customShelves.map((shelf) => ({
+        ...shelf,
+        bookHashes: shelf.bookHashes.filter((hash) => !hashes.includes(hash)),
+      })),
+    );
+    handleSetSelectMode(false);
+  };
+
+  const renderShelfBook = (book: Book) => (
+    <BookshelfItem
+      key={book.hash}
+      dragEnabled={false}
+      item={book}
+      mode='grid'
+      coverFit={defaultShelf.coverFit || 'crop'}
+      skeuomorphicCovers={defaultShelf.skeuomorphicCovers}
+      showPageCount={defaultShelf.showPageCount}
+      isSelectMode={isSelectMode}
+      itemSelected={selectedBookSet.has(book.hash)}
+      setLoading={setLoading}
+      toggleSelection={(id) => toggleSelection(id)}
+      handleGroupBooks={addSelectedToShelf}
+      handleBookUpload={handleBookUpload}
+      handleBookDownload={handleBookDownload}
+      handleBookDelete={handleBookDelete}
+      handleSetSelectMode={handleSetSelectMode}
+      handleShowDetailsBook={handleShowDetailsBook}
+      handleLibraryNavigation={(group) => handleLibraryNavigation(group)}
+      handleUpdateReadingStatus={handleUpdateReadingStatus}
+      transferProgress={transferProgress[book.hash] ?? null}
+      showTimeRemaining={false}
+    />
+  );
+
+  const shelfViewContent = (
+    <div className='flex min-h-0 flex-1 flex-col'>
+      <div className='flex items-center justify-between gap-2 px-4 pb-1 pt-2'>
+        <h2 className='text-2xl font-bold'>{_('Shelves')}</h2>
+        <div className='flex shrink-0 items-center gap-1'>
+          <button
+            type='button'
+            aria-label={_('Bookshelf actions')}
+            className='btn btn-ghost btn-circle h-10 min-h-10 w-10'
+            onClick={() => setShelfMenuOpen(true)}
+          >
+            <MdMoreVert size={20} />
+          </button>
+          <button
+            type='button'
+            aria-label={_('Close')}
+            className='btn btn-ghost btn-circle h-10 min-h-10 w-10'
+            onClick={closeShelfView}
+          >
+            <MdClose size={20} />
+          </button>
+        </div>
+      </div>
+      <div className='scroll-container min-h-0 flex-1 overflow-y-auto px-3 pb-6'>
+        {shelvedBooks.length ? (
+          <div className='flex flex-col gap-5'>
+            {shelvedBooks.map(({ shelf, books }) => (
+              <section key={shelf.id}>
+                <div className='mb-2 flex items-center justify-between gap-2 px-1'>
+                  <div className='flex min-w-0 items-baseline gap-2'>
+                    <h3 className='truncate text-lg font-bold'>{shelf.name}</h3>
+                    <span className='text-base-content/45 text-xs'>
+                      {_('{{count}} books in total', { count: books.length })}
+                    </span>
+                  </div>
+                  <button
+                    type='button'
+                    aria-label={_('More actions')}
+                    className='btn btn-ghost btn-circle h-8 min-h-8 w-8 shrink-0'
+                    onClick={() => setActionSheetId(shelf.id)}
+                  >
+                    <MdMoreVert size={18} />
+                  </button>
+                </div>
+                <div className='bg-base-100 eink-bordered border-base-200/60 rounded-2xl border p-4'>
+                  {books.length ? (
+                    <div className='grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-8'>
+                      {books.map(renderShelfBook)}
+                    </div>
+                  ) : (
+                    <p className='text-base-content/45 py-6 text-center text-sm'>
+                      {_('Empty shelf')}
+                    </p>
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className='flex flex-col items-center gap-4 py-24 text-center'>
+            <p className='text-base-content/55 text-sm'>{_('No shelves yet')}</p>
+            <button
+              type='button'
+              className='btn btn-primary btn-sm'
+              onClick={() => setNameSheet({ kind: 'create' })}
+            >
+              <MdAdd className='size-4' />
+              {_('Create shelf')}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   // The big plus import tile was removed: importing lives in the search bar.
   const importTile = undefined;
   const importAction = undefined;
@@ -1282,7 +1458,9 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           </button>
         </div>
       )}
-      {!visibleBooks.length ? (
+      {shelfView ? (
+        shelfViewContent
+      ) : !visibleBooks.length ? (
         <div className='flex min-h-0 flex-1 items-center-safe justify-center overflow-y-auto p-6'>
           <LibraryEmptyState onImport={handleImportBooks} />
         </div>
@@ -1362,6 +1540,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           onDownload={downloadSelectedBooks}
           onSend={sendSelectedBook}
           onPack={handlePackSelectedBooks}
+          onRemoveFromShelf={shelfView ? removeSelectedFromShelves : undefined}
           onDelete={deleteSelectedBooks}
           onCancel={() => handleSetSelectMode(false)}
         />
@@ -1370,6 +1549,73 @@ const Bookshelf: React.FC<BookshelfProps> = ({
         <ModalPortal showOverlay={false}>
           <BookSettingsModal book={settingsBook} isOpen onClose={() => setSettingsBook(null)} />
         </ModalPortal>
+      )}
+      {shelfMenuOpen && (
+        <ShelfMenuSheet
+          onCreate={() => {
+            setShelfMenuOpen(false);
+            setNameSheet({ kind: 'create' });
+          }}
+          onSort={() => {
+            setShelfMenuOpen(false);
+            setSortSheetOpen(true);
+          }}
+          onCancel={() => setShelfMenuOpen(false)}
+        />
+      )}
+      {nameSheet && (
+        <ShelfNameSheet
+          mode={nameSheet.kind}
+          initialName={
+            nameSheet.kind === 'rename'
+              ? (customShelves.find((shelf) => shelf.id === nameSheet.shelfId)?.name ?? '')
+              : ''
+          }
+          onCancel={() => setNameSheet(null)}
+          onSubmit={submitShelfName}
+        />
+      )}
+      {sortSheetOpen && (
+        <ShelfSortSheet
+          shelves={customShelves}
+          onCancel={() => setSortSheetOpen(false)}
+          onConfirm={(ordered) => {
+            void persistCustomShelves(envConfig, settings, ordered);
+            setSortSheetOpen(false);
+          }}
+        />
+      )}
+      {actionSheetId &&
+        (() => {
+          const shelf = customShelves.find((s) => s.id === actionSheetId);
+          if (!shelf) return null;
+          return (
+            <ShelfActionSheet
+              shelf={shelf}
+              onRename={() => {
+                setActionSheetId(null);
+                setNameSheet({ kind: 'rename', shelfId: shelf.id });
+              }}
+              onDelete={() => {
+                setActionSheetId(null);
+                setConfirmShelfDeleteId(shelf.id);
+              }}
+              onCancel={() => setActionSheetId(null)}
+            />
+          );
+        })()}
+      {confirmShelfDeleteId && (
+        <div
+          className={clsx('delete-alert fixed bottom-0 left-0 right-0 z-50 flex justify-center')}
+          style={{ paddingBottom: `${(safeAreaInsets?.bottom || 0) + 16}px` }}
+        >
+          <DeleteConfirmAlert
+            title={_('Delete shelf?')}
+            message={_('Books will remain in your library.')}
+            onCancel={() => setConfirmShelfDeleteId(null)}
+            onConfirm={() => deleteShelf(confirmShelfDeleteId)}
+          />
+        </div>
       )}
       {tagBookHashes && (
         <ModalPortal>
