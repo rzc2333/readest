@@ -208,12 +208,12 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           includeExclusiveBooks: true,
           filters: { type: 'group' as const, match: 'all' as const, children: [] },
           useGlobalGrouping: false,
-          groupBy: 'none',
+          groupBy: LibraryGroupByType.None,
           // Custom order is excluded by the shelf schema; fall back to the
           // metadata sort so the single flat shelf always validates.
           sort:
             resolveBookshelfSort(def, globalSort).by === LibrarySortByType.Custom
-              ? { ...globalSort, by: 'updated' }
+              ? { ...globalSort, by: LibrarySortByType.Updated }
               : resolveBookshelfSort(def, globalSort),
         },
       ];
