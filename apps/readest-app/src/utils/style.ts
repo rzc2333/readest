@@ -1384,13 +1384,14 @@ export const getStyles = (
     ? getDialogueHighlightStyles(viewSettings, themeCode)
     : '';
   const userStylesheet = viewSettings.userStylesheet!;
+  const hideImagesStyles = viewSettings.hideImages ? 'img,svg { display: none !important; }' : '';
   // The `@namespace` declaration must lead the stylesheet: a `@namespace` rule
   // placed after any style or `@font-face` rule is invalid and silently ignored,
   // which drops the namespaced `aside[epub|type~="footnote"]` selector and lets
   // the footnote aside's border show as a stray horizontal line (#4438). Keep it
   // ahead of the inlined custom `@font-face` rules.
   const epubNamespace = `@namespace epub "http://www.idpf.org/2007/ops";`;
-  return `${epubNamespace}\n${customFontFaces}\n${pageLayoutStyles}\n${paragraphLayoutStyles}\n${cjkLineFlowStyles}\n${fontStyles}\n${colorStyles}\n${dialogueStyles}\n${translationStyles}\n${warichuStyles}\n${rubyStyles}\n${userStylesheet}`;
+  return `${epubNamespace}\n${customFontFaces}\n${pageLayoutStyles}\n${paragraphLayoutStyles}\n${cjkLineFlowStyles}\n${fontStyles}\n${colorStyles}\n${dialogueStyles}\n${translationStyles}\n${warichuStyles}\n${rubyStyles}\n${userStylesheet}\n${hideImagesStyles}`;
 };
 
 // Build a CSS chunk of `@font-face` rules for the given user custom

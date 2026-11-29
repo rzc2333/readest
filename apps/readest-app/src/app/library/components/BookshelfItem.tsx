@@ -3,6 +3,7 @@ import { useDndContext } from '@dnd-kit/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEnv } from '@/context/EnvContext';
 import { useSettingsStore } from '@/store/settingsStore';
+import ModalPortal from '@/components/ModalPortal';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useLongPress } from '@/hooks/useLongPress';
 import { Menu, MenuItem } from '@tauri-apps/api/menu';
@@ -27,6 +28,7 @@ import { isLocalSendEnabled } from '@/services/localsend/devicePrefs';
 import BookItem from './BookItem';
 import GroupItem from './GroupItem';
 import BookContextMenuPopup, { type BookContextMenuItem } from './BookContextMenuPopup';
+import BookSettingsModal from './BookSettingsModal';
 import { useOpenBook } from '../hooks/useOpenBook';
 
 // A native popup blocks Tauri's main thread until the menu is dismissed and
@@ -236,6 +238,12 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
           showBookDetailsModal(book);
         },
       },
+      bookSettings: {
+        text: _('Book Settings'),
+        action: async () => {
+          setSettingsBook(book);
+        },
+      },
       showInFinder: {
         text: _(fileRevealLabel),
         action: async () => {
@@ -346,6 +354,7 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
   // frame (issue #5360). The popup path (JS → Tauri IPC → muda → GTK) cannot
   // beat a tap's instant release, so Linux renders the menu in-app instead.
   const [inAppMenuPosition, setInAppMenuPosition] = useState<{ x: number; y: number } | null>(null);
+  const [settingsBook, setSettingsBook] = useState<Book | null>(null);
 
   // Building the menu crosses the Tauri IPC boundary and takes long enough
   // that the popup visibly lags the right-click (issue #5181). Cache the
@@ -564,6 +573,11 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
           items={buildMenuItems()}
           onClose={() => setInAppMenuPosition(null)}
         />
+      )}
+      {settingsBook && (
+        <ModalPortal showOverlay={false}>
+          <BookSettingsModal book={settingsBook} isOpen onClose={() => setSettingsBook(null)} />
+        </ModalPortal>
       )}
     </div>
   );

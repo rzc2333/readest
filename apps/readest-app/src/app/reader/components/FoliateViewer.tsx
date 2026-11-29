@@ -1484,6 +1484,7 @@ const FoliateViewer: React.FC<{
     viewSettings?.applyThemeToPDF,
     viewSettings?.contrast,
     viewSettings?.hideScrollbar,
+    viewSettings?.hideImages,
     viewSettings?.isEink,
   ]);
 

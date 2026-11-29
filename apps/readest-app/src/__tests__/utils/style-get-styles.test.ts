@@ -1210,3 +1210,15 @@ describe('link hit area in link-dense sections', () => {
     expect(css).not.toMatch(/(^|\n)\s*a\s*\{\s*position: relative !important;/);
   });
 });
+
+describe('hide images (per-book setting)', () => {
+  it('injects a rule that hides all images when enabled', () => {
+    const css = getStyles(makeViewSettings({ hideImages: true }), makeThemeCode());
+    expect(css).toContain('img,svg { display: none !important; }');
+  });
+
+  it('does not inject the rule when disabled', () => {
+    const css = getStyles(makeViewSettings({ hideImages: false }), makeThemeCode());
+    expect(css).not.toContain('img,svg { display: none !important; }');
+  });
+});

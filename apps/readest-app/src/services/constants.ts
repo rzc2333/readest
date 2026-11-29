@@ -479,6 +479,7 @@ export const DEFAULT_BOOK_STYLE: BookStyle = {
   keepCoverSpread: true,
   invertImgColorInDark: false,
   transparentImageBackground: false,
+  hideImages: false,
   applyThemeToPDF: false,
   contrast: 100,
 };

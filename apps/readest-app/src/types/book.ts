@@ -355,6 +355,8 @@ export interface BookStyle {
   keepCoverSpread: boolean;
   invertImgColorInDark: boolean;
   transparentImageBackground: boolean;
+  /** Hide all images in this book while reading. */
+  hideImages: boolean;
   applyThemeToPDF: boolean;
   contrast: number;
 }
