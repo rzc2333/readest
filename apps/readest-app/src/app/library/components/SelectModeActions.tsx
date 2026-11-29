@@ -10,6 +10,7 @@ import {
   MdWifiTethering,
   MdLabelOutline,
   MdOutlineArchive,
+  MdOutlineSettings,
 } from 'react-icons/md';
 import { IoShareSocialOutline } from 'react-icons/io5';
 import { LuFolderPlus } from 'react-icons/lu';
@@ -33,6 +34,7 @@ interface SelectModeActionsProps {
   onGroup: () => void;
   onTag: () => void;
   onDetails: () => void;
+  onBookSettings?: () => void;
   onStatus: () => void;
   // Queues every cloud-only book in the selection, groups included (#5244).
   onDownload: () => void;
@@ -64,6 +66,7 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
   onGroup,
   onTag,
   onDetails,
+  onBookSettings,
   onStatus,
   onDownload,
   onSend,
@@ -167,6 +170,18 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
           <MdInfoOutline />
           <div>{_('Details')}</div>
         </button>
+        {onBookSettings && (
+          <button
+            onClick={onBookSettings}
+            className={clsx(
+              'flex flex-col items-center justify-center gap-1',
+              (!hasSingleSelection || !hasValidBooks) && 'btn-disabled opacity-50',
+            )}
+          >
+            <MdOutlineSettings />
+            <div>{_('Book Settings')}</div>
+          </button>
+        )}
         <button
           onClick={onDownload}
           className={clsx(

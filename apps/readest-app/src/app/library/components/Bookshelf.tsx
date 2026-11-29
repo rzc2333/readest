@@ -82,6 +82,7 @@ import ModalPortal from '@/components/ModalPortal';
 import BookshelfItem from './BookshelfItem';
 import { BookshelfDragDrop, BookshelfDragItem, type BookshelfDrop } from './BookshelfDragDrop';
 import SelectModeActions from './SelectModeActions';
+import BookSettingsModal from './BookSettingsModal';
 import ShareBookDialog from './ShareBookDialog';
 import { createCollectionPack, READEST_PACK_MIME } from '@/services/pack/packService';
 import { useAuth } from '@/context/AuthContext';
@@ -236,6 +237,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   const [showStatusAlert, setShowStatusAlert] = useState(false);
   const [showGroupingModal, setShowGroupingModal] = useState(false);
   const [tagBookHashes, setTagBookHashes] = useState<string[] | null>(null);
+  const [settingsBook, setSettingsBook] = useState<Book | null>(null);
   const [importBookUrl] = useState(searchParams?.get('url') || '');
 
   // Bumped by each deletion run and by Cancel; a run stops once it is stale.
@@ -540,6 +542,12 @@ const Bookshelf: React.FC<BookshelfProps> = ({
     if (book) {
       handleShowDetailsBook(book);
     }
+  };
+
+  const openBookSettings = () => {
+    const selectedBooks = getSelectedBooks();
+    const book = libraryBooks.find((book) => book.hash === selectedBooks[0]);
+    if (book) setSettingsBook(book);
   };
 
   // `bookIdsToDelete` always holds book hashes by the time we get here —
@@ -1354,6 +1362,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           onGroup={groupSelectedBooks}
           onTag={tagSelectedBooks}
           onDetails={openBookDetails}
+          onBookSettings={openBookSettings}
           onStatus={showStatusSelection}
           onDownload={downloadSelectedBooks}
           onSend={sendSelectedBook}
@@ -1361,6 +1370,11 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           onDelete={deleteSelectedBooks}
           onCancel={() => handleSetSelectMode(false)}
         />
+      )}
+      {settingsBook && (
+        <ModalPortal showOverlay={false}>
+          <BookSettingsModal book={settingsBook} isOpen onClose={() => setSettingsBook(null)} />
+        </ModalPortal>
       )}
       {showGroupingModal && selectedBooks.length > 0 && (
         <ModalPortal>

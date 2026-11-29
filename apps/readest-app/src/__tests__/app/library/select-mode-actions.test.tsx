@@ -172,3 +172,40 @@ describe('SelectModeActions pack', () => {
     expect(getAction('Pack').className).toContain('btn-disabled');
   });
 });
+
+describe('SelectModeActions book settings', () => {
+  it('calls onBookSettings when the action is tapped', () => {
+    const onBookSettings = vi.fn();
+    render(<SelectModeActions {...baseProps} onBookSettings={onBookSettings} />);
+
+    fireEvent.click(getAction('Book Settings'));
+
+    expect(onBookSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('places book settings right after details', () => {
+    render(<SelectModeActions {...baseProps} onBookSettings={noop} />);
+
+    const labels = Array.from(document.querySelectorAll('button')).map((button) =>
+      button.textContent?.trim(),
+    );
+    expect(labels).toEqual([
+      'Open',
+      'Group',
+      'Tag',
+      'Status',
+      'Details',
+      'Book Settings',
+      'Download',
+      'Send',
+      'Delete',
+      'Cancel',
+    ]);
+  });
+
+  it('disables the action without a single valid book selection', () => {
+    render(<SelectModeActions {...baseProps} selectedBooks={[]} onBookSettings={noop} />);
+
+    expect(getAction('Book Settings').className).toContain('btn-disabled');
+  });
+});
