@@ -3014,5 +3014,13 @@
   "{{count}} books selected_other": "已选择 {{count}} 本书",
   "Images": "图片",
   "Hide images": "不显示图片",
-  "Hide all images in this book while reading.": "阅读时隐藏本书中的所有图片。"
+  "Hide all images in this book while reading.": "阅读时隐藏本书中的所有图片。",
+  "Delete current shelf": "删除当前书架",
+  "Rename shelf": "重命名书架",
+  "Add more books": "添加更多图书",
+  "Shelf name": "书架名称",
+  "Bookshelf actions": "书架操作",
+  "No more books to add": "没有更多图书可添加",
+  "{{count}} books in total": "一共{{count}}本书",
+  "{{count}} books in total_other": "一共{{count}}本书"
 }
