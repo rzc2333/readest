@@ -3022,5 +3022,11 @@
   "Bookshelf actions": "书架操作",
   "No more books to add": "没有更多图书可添加",
   "{{count}} books in total": "一共{{count}}本书",
-  "{{count}} books in total_other": "一共{{count}}本书"
+  "{{count}} books in total_other": "一共{{count}}本书",
+  "Remove from shelf": "从书架移除",
+  "Shelf sorting": "书架排序",
+  "Sort by title": "按标题排序",
+  "Sort by author": "按作者排序",
+  "Sort by last read": "按最近阅读排序",
+  "Sort by date added": "按添加时间排序"
 }
