@@ -623,7 +623,7 @@ export class DocumentLoader {
         const loader = await openComicArchive(this.file);
         const { makeComicBook } = await import('foliate-js/comic-book.js');
         book = await makeComicBook(loader, this.file);
-        return { book: book as BookDoc, format: 'CBZ' };
+        return { book: book as unknown as BookDoc, format: 'CBZ' };
       }
       // A raw .txt has no binary book format, so the checks below all miss and
       // `book` stays null. Convert it to EPUB in-memory first (the same
@@ -648,7 +648,7 @@ export class DocumentLoader {
         if (/<FictionBook[\s>]/i.test(head)) {
           const { makeFB2 } = await import('foliate-js/fb2.js');
           book = await makeFB2(this.file);
-          return { book: book as BookDoc, format: 'FB2' };
+          return { book: book as unknown as BookDoc, format: 'FB2' };
         }
         const { makeHtmlBook } = await import('@/utils/html');
         return { book: await makeHtmlBook(this.file), format: 'HTML' };
