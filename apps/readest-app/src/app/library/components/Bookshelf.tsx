@@ -1363,7 +1363,12 @@ const Bookshelf: React.FC<BookshelfProps> = ({
 
   const shelfViewContent = (
     <div className='flex min-h-0 flex-1 flex-col'>
-      <div className='flex items-center justify-between gap-2 px-4 pb-1 pt-2'>
+      <div
+        className='flex items-center justify-between gap-2 px-4 pb-1 pt-2'
+        style={{
+          paddingTop: `${(safeAreaInsets?.top || 0) + 8}px`,
+        }}
+      >
         <h2 className='text-2xl font-bold'>{_('Shelves')}</h2>
         <div className='flex shrink-0 items-center gap-1'>
           <button

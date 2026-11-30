@@ -1988,6 +1988,17 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
   const isWebPwa = appService?.appPlatform === 'web' && appService.hasSafeAreaInset;
   const libraryBgClass = viewSettings?.isEink ? 'bg-base-100' : 'bg-base-200';
 
+  // Must be registered before any early return: React requires the same hooks
+  // on every render, and the guards above can briefly return a placeholder.
+  const [shelvesViewOpen, setShelvesViewOpen] = useState(false);
+  useEffect(() => {
+    const handler = (event: CustomEvent) => {
+      setShelvesViewOpen((event.detail as { open: boolean })?.open ?? false);
+    };
+    eventDispatcher.on('custom-shelves-view', handler);
+    return () => eventDispatcher.off('custom-shelves-view', handler);
+  }, []);
+
   if (
     !appService ||
     !insets ||
@@ -1999,14 +2010,6 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
   }
 
   const showBookshelf = libraryLoaded || libraryBooks.length > 0;
-  const [shelvesViewOpen, setShelvesViewOpen] = useState(false);
-  useEffect(() => {
-    const handler = (event: CustomEvent) => {
-      setShelvesViewOpen((event.detail as { open: boolean })?.open ?? false);
-    };
-    eventDispatcher.on('custom-shelves-view', handler);
-    return () => eventDispatcher.off('custom-shelves-view', handler);
-  }, []);
 
   return (
     <div
