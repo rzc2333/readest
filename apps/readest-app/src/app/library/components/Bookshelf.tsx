@@ -1490,7 +1490,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
         // purpose: OS decorates this subtree with its own DOM, and letting
         // React swap children inside it caused NotFoundError crashes on
         // WebKit when a search was cleared.
-        <div className='relative min-h-0 flex-1'>
+        <div className='bg-base-100 eink-bordered border-base-200/60 relative mx-3 min-h-0 flex-1 rounded-2xl border p-3 sm:mx-5'>
           <BookshelfDragDrop
             sections={sections}
             groupBy={globalGroupBy}

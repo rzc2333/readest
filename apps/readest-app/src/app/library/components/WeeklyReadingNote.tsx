@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { MdMenuBook } from 'react-icons/md';
 
 import { useEnv } from '@/context/EnvContext';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -7,9 +6,9 @@ import { StatisticsDb } from '@/services/statistics/statisticsDb';
 import { getDailySeconds } from '@/services/statistics/readingStats';
 
 /**
- * Koodo/Ciallo-style weekly nudge: only shown when this week's reading is
- * between 1 second and 4 minutes 59 seconds. Zero reading and five minutes or
- * more deliberately show nothing, matching the original behaviour.
+ * Ciallo-style weekly nudge: only shown when this week's reading is between
+ * 1 second and 4 minutes 59 seconds. Zero reading and five minutes or more
+ * deliberately show nothing, matching the original behaviour.
  */
 const WeeklyReadingNote: React.FC = () => {
   const _ = useTranslation();
@@ -50,15 +49,22 @@ const WeeklyReadingNote: React.FC = () => {
       : _('{{count}}m', { count: Math.floor(seconds / 60) });
 
   return (
-    <div className='mx-3 mb-1 flex items-center gap-3 rounded-2xl bg-emerald-100/70 px-4 py-3 sm:mx-5 dark:bg-emerald-900/20'>
-      <div className='bg-emerald-200/70 flex size-10 shrink-0 items-center justify-center rounded-full dark:bg-emerald-800/40'>
-        <MdMenuBook className='size-5 text-emerald-700 dark:text-emerald-300' />
-      </div>
+    <div
+      className='mx-3 mt-2 flex items-center gap-2.5 rounded-[14px] px-3 py-2.5 sm:mx-5'
+      style={{ backgroundColor: 'rgba(5, 150, 105, 0.08)' }}
+    >
+      {/* Roxy mascot from Ciallo Reader, kept at the original 36dp display size. */}
+      <img
+        src='/mascot_reading.webp'
+        alt=''
+        aria-hidden='true'
+        className='size-9 shrink-0 object-contain'
+      />
       <div className='flex min-w-0 flex-col'>
-        <div className='text-sm font-bold text-emerald-700 dark:text-emerald-300'>
+        <div className='text-[13px] font-bold' style={{ color: '#059669' }}>
           {_('This week only {{duration}} read', { duration })}
         </div>
-        <div className='text-base-content/65 text-xs'>
+        <div className='text-base-content/60 text-[11px]'>
           {_('Roxy is waiting with a book for your first page～')}
         </div>
       </div>

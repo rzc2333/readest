@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
+import React from 'react';
 
 import { Book } from '@/types/book';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -16,86 +15,50 @@ interface RecentReadingCardsProps {
   ) => Promise<boolean>;
 }
 
-/**
- * The three most recently read books as horizontal progress cards. A native
- * horizontally scrollable row (same technique as the library carousel) keeps
- * touch swiping smooth; the chevrons give desktop/mouse users a way to page.
- */
+/** The three most recently read books as Koodo-style cream progress cards. */
 const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
   books,
   setLoading,
   handleBookDownload,
 }) => {
   const _ = useTranslation();
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const { openBook } = useOpenBook({ setLoading, handleBookDownload });
 
   if (!books.length) return null;
 
-  const scroll = (direction: number) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' });
-  };
-
   return (
-    <div className='relative shrink-0 px-3 pb-1 pt-2 sm:px-5'>
-      <div className='mb-2 flex items-center justify-between px-1'>
-        <h2 className='text-base-content/70 text-sm font-bold'>{_('Recently read')}</h2>
-        <div className='flex gap-1'>
+    <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-3 pb-1 sm:px-5'>
+      {books.map((book) => {
+        const percent = getProgressPercentage(book);
+        return (
           <button
+            key={book.hash}
             type='button'
-            aria-label={_('Previous books')}
-            className='btn btn-ghost btn-circle h-8 min-h-8 w-8'
-            onClick={() => scroll(-1)}
+            className='flex w-[85%] max-w-[520px] shrink-0 snap-center items-center gap-4 rounded-2xl p-4 text-start'
+            style={{ backgroundColor: '#faf3e3' }}
+            onClick={() => void openBook(book)}
           >
-            <MdChevronLeft size={18} />
-          </button>
-          <button
-            type='button'
-            aria-label={_('Next books')}
-            className='btn btn-ghost btn-circle h-8 min-h-8 w-8'
-            onClick={() => scroll(1)}
-          >
-            <MdChevronRight size={18} />
-          </button>
-        </div>
-      </div>
-      <div
-        ref={scrollerRef}
-        className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-1'
-      >
-        {books.map((book) => {
-          const percent = getProgressPercentage(book);
-          return (
-            <button
-              key={book.hash}
-              type='button'
-              className='bg-base-100 eink-bordered border-base-200/60 flex w-[78%] max-w-[420px] shrink-0 snap-center items-center gap-3 rounded-2xl border p-3 text-start shadow-sm sm:w-[46%]'
-              onClick={() => void openBook(book)}
-            >
-              <div className='h-32 w-22 shrink-0 overflow-hidden rounded-md'>
-                <BookCover book={book} className='h-full w-full' />
+            <div className='h-32 w-22 shrink-0 overflow-hidden rounded-lg shadow-sm'>
+              <BookCover book={book} className='h-full w-full' />
+            </div>
+            <div className='flex min-w-0 flex-1 flex-col gap-1'>
+              <div className='line-clamp-2 text-[15px] font-bold text-[#4a3f30]'>{book.title}</div>
+              {book.author ? (
+                <div className='line-clamp-1 text-xs text-[#8c7d66]'>{book.author}</div>
+              ) : null}
+              <div className='mt-auto text-xs text-[#8c7d66]'>
+                {_('Reading progress')}: {percent}%
               </div>
-              <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                <div className='line-clamp-2 text-sm font-semibold'>{book.title}</div>
-                {book.author ? (
-                  <div className='text-base-content/55 line-clamp-1 text-xs'>{book.author}</div>
-                ) : null}
-                <div className='text-base-content/60 mt-auto text-xs'>
-                  {_('Reading progress')}: {percent ?? 0}%
-                </div>
-                <div className='bg-base-200 h-1.5 w-full overflow-hidden rounded-full'>
-                  <div
-                    className='bg-primary h-full rounded-full'
-                    style={{ width: `${percent ?? 0}%` }}
-                  />
-                </div>
+              <div className='mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#e8dfc8]'>
+                <div
+                  className='h-full rounded-full bg-[#c89b5a]'
+                  style={{ width: `${percent}%` }}
+                />
               </div>
-            </button>
-          );
-        })}
-      </div>
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 };
