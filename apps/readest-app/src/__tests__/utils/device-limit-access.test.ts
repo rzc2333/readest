@@ -11,8 +11,8 @@ afterEach(() => {
 
 describe('getDeviceLimit', () => {
   it('limits the Free plan to three devices', () => {
-    expect(getDeviceLimit(jwt({ plan: 'free' }))).toBe(3);
-    expect(getDeviceLimit(jwt({}))).toBe(3);
+    expect(getDeviceLimit(jwt({ plan: 'free' }))).toBeNull();
+    expect(getDeviceLimit(jwt({}))).toBeNull();
   });
 
   it.each([

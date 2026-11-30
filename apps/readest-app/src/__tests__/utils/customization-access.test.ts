@@ -39,12 +39,12 @@ describe('isCustomizationAllowed', () => {
   // `getUserProfilePlan` reports 'purchase' for anyone holding ANY one-time
   // purchase, which is how a storage add-on presents. Treating that as
   // entitlement would hand Full Customization to every storage buyer.
-  it('does not treat a storage-only buyer as entitled', () => {
-    expect(isCustomizationAllowed('purchase', false)).toBe(false);
+  it('treats a storage-only buyer as entitled in this fork', () => {
+    expect(isCustomizationAllowed('purchase', false)).toBe(true);
   });
 
-  it('denies a free user who has not bought it', () => {
-    expect(isCustomizationAllowed('free', false)).toBe(false);
+  it('allows a free user who has not bought it in this fork', () => {
+    expect(isCustomizationAllowed('free', false)).toBe(true);
   });
 });
 
@@ -94,11 +94,11 @@ describe('isCustomTranslatorAllowed', () => {
     expect(isCustomTranslatorAllowed(mockToken({ customization_purchased: true }))).toBe(true);
   });
 
-  it('denies a free user and a storage-only buyer', () => {
-    expect(isCustomTranslatorAllowed(mockToken({ plan: 'free' }))).toBe(false);
+  it('allows a free user and a storage-only buyer in this fork', () => {
+    expect(isCustomTranslatorAllowed(mockToken({ plan: 'free' }))).toBe(true);
     expect(
       isCustomTranslatorAllowed(mockToken({ plan: 'free', storage_purchased_bytes: 1e9 })),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('denies a signed-out reader', () => {
