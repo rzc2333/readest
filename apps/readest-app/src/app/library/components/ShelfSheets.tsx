@@ -22,6 +22,7 @@ import { MdArrowBackIosNew, MdArrowForwardIos, MdDragIndicator } from 'react-ico
 
 import { CustomShelf } from '@/types/settings';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useThemeStore } from '@/store/themeStore';
 import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import { getDirFromUILanguage } from '@/utils/rtl';
 
@@ -49,6 +50,8 @@ const SheetPortal: React.FC<{ children: React.ReactNode; onBackdrop?: () => void
   </div>
 );
 
+const safeAreaTop = (): number => useThemeStore.getState().safeAreaInsets?.top ?? 0;
+
 interface ShelfNameSheetProps {
   mode: 'create' | 'rename';
   initialName: string;
@@ -74,7 +77,10 @@ export const ShelfNameSheet: React.FC<ShelfNameSheetProps> = ({
 
   return (
     <SheetPortal onBackdrop={onCancel}>
-      <div className='bg-base-100 eink-bordered relative w-full rounded-t-2xl border-t px-5 pt-2 pb-6 sm:max-w-lg'>
+      <div
+        className='bg-base-100 eink-bordered relative w-full rounded-t-2xl border-t px-5 pb-6 sm:max-w-lg'
+        style={{ paddingTop: `${Math.max(safeAreaTop(), 8)}px` }}
+      >
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
@@ -122,7 +128,10 @@ export const ShelfMenuSheet: React.FC<ShelfMenuSheetProps> = ({ onCreate, onSort
   const _ = useTranslation();
   return (
     <SheetPortal onBackdrop={onCancel}>
-      <div className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t p-3 pb-6 sm:max-w-lg'>
+      <div
+        className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t px-3 pb-6 sm:max-w-lg'
+        style={{ paddingTop: `${Math.max(safeAreaTop(), 8)}px` }}
+      >
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
@@ -169,7 +178,10 @@ export const ShelfActionSheet: React.FC<ShelfActionSheetProps> = ({
   const _ = useTranslation();
   return (
     <SheetPortal onBackdrop={onCancel}>
-      <div className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t p-3 pb-6 sm:max-w-lg'>
+      <div
+        className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t px-3 pb-6 sm:max-w-lg'
+        style={{ paddingTop: `${Math.max(safeAreaTop(), 8)}px` }}
+      >
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
@@ -249,6 +261,7 @@ export const ShelfSortSheet: React.FC<ShelfSortSheetProps> = ({ shelves, onCance
   const _ = useTranslation();
   const iconSize = useResponsiveSize(20);
   const handleSize = useResponsiveSize(20);
+  const { safeAreaInsets } = useThemeStore();
   const [isRtl] = useState(() => getDirFromUILanguage() === 'rtl');
   const [draft, setDraft] = useState<CustomShelf[]>(shelves);
   const sensors = useSensors(
@@ -274,7 +287,10 @@ export const ShelfSortSheet: React.FC<ShelfSortSheetProps> = ({ shelves, onCance
   return (
     <SheetPortal full>
       <div className='bg-base-200 flex w-full max-w-3xl flex-col'>
-        <div className='flex h-14 items-center justify-between px-2'>
+        <div
+          className='flex min-h-14 items-center justify-between px-2'
+          style={{ paddingTop: `${safeAreaInsets?.top || 0}px` }}
+        >
           <button
             type='button'
             aria-label={_('Back')}
