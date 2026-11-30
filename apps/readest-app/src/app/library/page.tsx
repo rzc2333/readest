@@ -1999,6 +1999,14 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
   }
 
   const showBookshelf = libraryLoaded || libraryBooks.length > 0;
+  const [shelvesViewOpen, setShelvesViewOpen] = useState(false);
+  useEffect(() => {
+    const handler = (event: CustomEvent) => {
+      setShelvesViewOpen((event.detail as { open: boolean })?.open ?? false);
+    };
+    eventDispatcher.on('custom-shelves-view', handler);
+    return () => eventDispatcher.off('custom-shelves-view', handler);
+  }, []);
 
   return (
     <div
@@ -2012,7 +2020,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
       )}
     >
       <div
-        className={clsx('top-0 z-40 w-full', isWebPwa ? ['sticky', libraryBgClass] : 'relative')}
+        className={clsx('top-0 z-40 w-full', isWebPwa ? ['sticky', libraryBgClass] : 'relative', shelvesViewOpen && 'hidden!')}
         role='banner'
         tabIndex={-1}
         aria-label={_('Library Header')}

@@ -507,9 +507,15 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   }, []);
 
   useEffect(() => {
-    const show = () => setShelfView(true);
+    const show = () => {
+      setShelfView(true);
+      eventDispatcher.dispatch('custom-shelves-view', { open: true });
+    };
     eventDispatcher.on('show-custom-shelves', show);
-    return () => eventDispatcher.off('show-custom-shelves', show);
+    return () => {
+      eventDispatcher.off('show-custom-shelves', show);
+      eventDispatcher.dispatch('custom-shelves-view', { open: false });
+    };
   }, []);
 
   useEffect(() => {
@@ -1291,6 +1297,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
 
   const closeShelfView = () => {
     setShelfView(false);
+    eventDispatcher.dispatch('custom-shelves-view', { open: false });
     handleSetSelectMode(false);
   };
 

@@ -1,6 +1,5 @@
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
 import {
   DndContext,
   KeyboardSensor,
@@ -30,19 +29,25 @@ const SheetPortal: React.FC<{ children: React.ReactNode; onBackdrop?: () => void
   children,
   onBackdrop,
   full,
-}) =>
-  ReactDOM.createPortal(
-    <div
-      className={clsx(
-        'fixed inset-0 z-[120] flex justify-center',
-        full ? 'items-stretch' : 'items-end',
-      )}
-    >
-      {onBackdrop && <div className='bg-black/50 absolute inset-0' onClick={onBackdrop} />}
-      {children}
-    </div>,
-    document.body,
-  );
+}) => (
+  <div
+    data-capture-blocking-overlay='true'
+    className={clsx(
+      'fixed inset-0 isolate z-[120] flex justify-center bg-black/50',
+      full ? 'items-stretch' : 'items-end',
+    )}
+    style={{ transform: 'translateZ(0)' }}
+  >
+    <button
+      type='button'
+      aria-label='Dismiss'
+      tabIndex={-1}
+      className='absolute inset-0 cursor-default'
+      onClick={onBackdrop}
+    />
+    <div className={clsx('relative w-full', !full && 'max-w-lg')}>{children}</div>
+  </div>
+);
 
 interface ShelfNameSheetProps {
   mode: 'create' | 'rename';
