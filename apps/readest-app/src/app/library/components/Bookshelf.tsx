@@ -951,7 +951,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
   const [initialize, osInstance] = useOverlayScrollbars({
     defer: true,
-    options: { scrollbars: { autoHide: 'scroll' } },
+    options: { scrollbars: { autoHide: 'scroll', visibility: 'hidden' } },
     events: {
       initialized(instance) {
         const { viewport } = instance.elements();
@@ -1490,7 +1490,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
         // purpose: OS decorates this subtree with its own DOM, and letting
         // React swap children inside it caused NotFoundError crashes on
         // WebKit when a search was cleared.
-        <div className='bg-base-100 eink-bordered border-base-200/60 relative mx-3 min-h-0 flex-1 rounded-2xl border p-3 sm:mx-5'>
+        <div className='bg-base-100 eink-bordered border-base-200/60 relative mx-3 mb-3 min-h-0 flex-1 rounded-2xl border p-3 pb-5 sm:mx-5'>
           <BookshelfDragDrop
             sections={sections}
             groupBy={globalGroupBy}
