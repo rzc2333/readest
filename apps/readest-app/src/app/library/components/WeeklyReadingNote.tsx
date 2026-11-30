@@ -51,7 +51,7 @@ const WeeklyReadingNote: React.FC = () => {
   return (
     <div
       className='mx-3 mt-2 flex items-center gap-2.5 rounded-[14px] px-3 py-2.5 sm:mx-5'
-      style={{ backgroundColor: 'rgba(5, 150, 105, 0.08)' }}
+      style={{ backgroundColor: '#ebf7f3' }}
     >
       {/* Roxy mascot from Ciallo Reader, kept at the original 36dp display size. */}
       <img

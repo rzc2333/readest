@@ -34,7 +34,7 @@ const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
           <button
             key={book.hash}
             type='button'
-            className='flex w-[85%] max-w-[520px] shrink-0 snap-center items-center gap-4 rounded-2xl p-4 text-start'
+            className='flex w-full shrink-0 snap-center items-center gap-4 rounded-2xl p-4 text-start'
             style={{ backgroundColor: '#faf3e3' }}
             onClick={() => void openBook(book)}
           >
