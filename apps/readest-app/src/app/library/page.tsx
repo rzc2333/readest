@@ -2,6 +2,8 @@
 
 import BookshelvesDialog from './components/BookshelvesDialog';
 import AddToShelfDialog from './components/AddToShelfDialog';
+import RecentReadingCards from './components/RecentReadingCards';
+import WeeklyReadingNote from './components/WeeklyReadingNote';
 
 import clsx from 'clsx';
 import * as React from 'react';
@@ -121,7 +123,12 @@ import { useDragDropImport } from './hooks/useDragDropImport';
 import { useTransferQueue } from '@/hooks/useTransferQueue';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { Toast } from '@/components/Toast';
-import { createBookGroups, findGroupById, getBreadcrumbs } from './utils/libraryUtils';
+import {
+  createBookGroups,
+  findGroupById,
+  getBreadcrumbs,
+  selectRecentShelfBooks,
+} from './utils/libraryUtils';
 import Spinner from '@/components/Spinner';
 import LibraryHeader from './components/LibraryHeader';
 import Bookshelf from './components/Bookshelf';
@@ -2075,6 +2082,16 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
           max='100'
         />
       </div>
+      {!isSelectMode && !shelvesViewOpen && (
+        <>
+          <RecentReadingCards
+            books={selectRecentShelfBooks(libraryBooks, 3)}
+            setLoading={setLoading}
+            handleBookDownload={handleBookDownload}
+          />
+          <WeeklyReadingNote />
+        </>
+      )}
       {(loading || isSyncing || isPullingLibrary) && (
         <div
           className={clsx(

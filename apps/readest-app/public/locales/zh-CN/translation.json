@@ -3028,5 +3028,11 @@
   "Sort by title": "按标题排序",
   "Sort by author": "按作者排序",
   "Sort by last read": "按最近阅读排序",
-  "Sort by date added": "按添加时间排序"
+  "Sort by date added": "按添加时间排序",
+  "{{count}}s": "{{count}}秒",
+  "{{count}}s_other": "{{count}}秒",
+  "{{count}}m": "{{count}}分",
+  "{{count}}m_other": "{{count}}分",
+  "This week only {{duration}} read": "本周只读了 {{duration}}",
+  "Roxy is waiting with a book for your first page～": "Roxy 捧着魔法书等你翻开第一页～"
 }

@@ -277,8 +277,8 @@ export const DEFAULT_SYSTEM_SETTINGS: Partial<SystemSettings> = {
   libraryGroupByExpanded: false,
   librarySortByExpanded: false,
   libraryCoverFit: 'crop',
-  libraryAutoColumns: true,
-  libraryColumns: 6,
+  libraryAutoColumns: false,
+  libraryColumns: 4,
   librarySkeuomorphicCovers: false,
   libraryHideCovers: false,
   libraryRecentShelfEnabled: false,
@@ -334,7 +334,7 @@ export const DEFAULT_SYSTEM_SETTINGS: Partial<SystemSettings> = {
 };
 
 export const DEFAULT_MOBILE_SYSTEM_SETTINGS: Partial<SystemSettings> = {
-  libraryColumns: 3,
+  libraryColumns: 4,
   // Import files opened via the system "Open with" chooser into the library by
   // default so they persist and sync, instead of opening them transiently.
   autoImportBooksOnOpen: true,
