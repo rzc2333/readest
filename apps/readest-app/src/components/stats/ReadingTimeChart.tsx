@@ -11,6 +11,7 @@ import {
 } from '@/services/statistics/readingStats';
 import { formatDuration } from '@/utils/duration';
 import { getLocale } from '@/utils/misc';
+import { useReadingStatsStore } from '@/store/readingStatsStore';
 
 interface ReadingTimeChartProps {
   daily: Map<string, number>;
@@ -18,7 +19,7 @@ interface ReadingTimeChartProps {
 
 const ReadingTimeChart: React.FC<ReadingTimeChartProps> = ({ daily }) => {
   const _ = useTranslation();
-  const [range, setRange] = useState<ReadingRange>('week');
+  const { range, setRange } = useReadingStatsStore();
   const [period, setPeriod] = useState(() => new Date());
   const [selected, setSelected] = useState<number | null>(null);
   const pointerFocus = useRef(false);

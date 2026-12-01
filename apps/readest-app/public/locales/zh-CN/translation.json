@@ -3034,5 +3034,14 @@
   "{{count}}m": "{{count}}分",
   "{{count}}m_other": "{{count}}分",
   "This week only {{duration}} read": "本周只读了 {{duration}}",
-  "Roxy is waiting with a book for your first page～": "Roxy 捧着魔法书等你翻开第一页～"
+  "Roxy is waiting with a book for your first page～": "Roxy 捧着魔法书等你翻开第一页～",
+  "This week": "本周",
+  "This month": "本月",
+  "This year": "今年",
+  "{{period}} only {{duration}} read": "{{period}}只读了 {{duration}}",
+  "{{period}} read {{duration}}": "{{period}}读了 {{duration}}",
+  "Roxy is holding the book, waiting for your next page～": "Roxy 捧着魔法书等你翻开下一页～",
+  "Roxy is delighted by all the pages you turned～": "Roxy 捧着魔法书被翻得好满足～",
+  "Roxy is almost worn out from all those pages～": "Roxy 捧着魔法书快要被翻坏了～",
+  "Roxy is holding the book, waiting for your first page～": "Roxy 捧着魔法书等你翻开第一页～"
 }
