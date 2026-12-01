@@ -27,7 +27,7 @@ const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
   if (!books.length) return null;
 
   return (
-    <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-3 pb-1 sm:px-5'>
+    <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-3 sm:px-5'>
       {books.map((book) => {
         const percent = getProgressPercentage(book);
         return (
