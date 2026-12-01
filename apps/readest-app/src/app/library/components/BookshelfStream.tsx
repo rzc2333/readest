@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from 'react';
 import {
@@ -285,14 +284,6 @@ const StreamItem = ({
   </div>
 );
 const StreamHeader = ({ context }: { context?: StreamContext }) => <>{context?.header}</>;
-const StreamList = ({ children, style }: { children?: ReactNode; style?: CSSProperties }) => (
-  <div
-    style={style}
-    className='bg-base-100 eink-bordered border-base-200/60 mx-3 mb-3 rounded-2xl border px-4 py-3 sm:mx-5'
-  >
-    {children}
-  </div>
-);
 const StreamFooter = ({ context }: { context?: StreamContext }) => (
   <div style={{ paddingBottom: context?.height || 34 }}>
     {/* Rides the pull-to-refresh rubber band with the shelf rows. */}
@@ -302,7 +293,6 @@ const StreamFooter = ({ context }: { context?: StreamContext }) => (
 const COMPONENTS: Components<StreamRow, StreamContext> = {
   Item: StreamItem,
   Header: StreamHeader,
-  List: StreamList,
   Footer: StreamFooter,
 };
 export default function BookshelfStream({
