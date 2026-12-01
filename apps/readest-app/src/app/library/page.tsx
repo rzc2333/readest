@@ -2082,16 +2082,6 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
           max='100'
         />
       </div>
-      {!isSelectMode && !shelvesViewOpen && (
-        <>
-          <RecentReadingCards
-            books={selectRecentShelfBooks(libraryBooks, 3)}
-            setLoading={setLoading}
-            handleBookDownload={handleBookDownload}
-          />
-          <WeeklyReadingNote />
-        </>
-      )}
       {(loading || isSyncing || isPullingLibrary) && (
         <div
           className={clsx(
@@ -2161,6 +2151,18 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
           >
             <DropIndicator />
             <Bookshelf
+              header={
+                !isSelectMode && !shelvesViewOpen ? (
+                  <>
+                    <RecentReadingCards
+                      books={selectRecentShelfBooks(libraryBooks, 3)}
+                      setLoading={setLoading}
+                      handleBookDownload={handleBookDownload}
+                    />
+                    <WeeklyReadingNote />
+                  </>
+                ) : undefined
+              }
               libraryBooks={libraryBooks}
               isSelectMode={isSelectMode}
               isSelectAll={isSelectAll}

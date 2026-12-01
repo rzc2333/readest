@@ -124,6 +124,8 @@ interface BookshelfProps {
   contentSearch: ContentSearchRequest | null;
   onSearchContents: () => void;
   onSearchProgress?: (value: number | null) => void;
+  /** Rendered inside the same scroll container as the books (e.g. reading cards + weekly note). */
+  header?: React.ReactNode;
 }
 
 const DEFAULT_FOOTER_HEIGHT = 34;
@@ -148,6 +150,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   contentSearch,
   onSearchContents,
   onSearchProgress,
+  header,
 }) => {
   const _ = useTranslation();
   const router = useRouter();
@@ -1513,6 +1516,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
               footerHeight={footerHeight}
               importAction={importAction}
               importTile={importTile}
+              header={header}
               renderItem={renderBookshelfItem}
               onScrollerRef={handleScrollerRef}
             />

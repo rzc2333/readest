@@ -44,6 +44,8 @@ interface StreamProps {
   onScrollerRef?: (element: HTMLElement | Window | null) => void;
   importAction?: ReactNode;
   importTile?: ReactNode;
+  /** Rendered above the shelf rows inside the same scroll container. */
+  header?: ReactNode;
   pageNavigation?: boolean;
   /** Drop the e-ink Previous/Next buttons; keys still page. */
   hidePageButtons?: boolean;
@@ -264,6 +266,7 @@ interface StreamContext {
   height: number;
   action?: ReactNode;
   scale: number;
+  header?: ReactNode;
 }
 const StreamItem = ({
   children,
@@ -280,6 +283,7 @@ const StreamItem = ({
     )}
   </div>
 );
+const StreamHeader = ({ context }: { context?: StreamContext }) => <>{context?.header}</>;
 const StreamFooter = ({ context }: { context?: StreamContext }) => (
   <div style={{ paddingBottom: context?.height || 34 }}>
     {/* Rides the pull-to-refresh rubber band with the shelf rows. */}
@@ -288,6 +292,7 @@ const StreamFooter = ({ context }: { context?: StreamContext }) => (
 );
 const COMPONENTS: Components<StreamRow, StreamContext> = {
   Item: StreamItem,
+  Header: StreamHeader,
   Footer: StreamFooter,
 };
 export default function BookshelfStream({
@@ -299,6 +304,7 @@ export default function BookshelfStream({
   onScrollerRef,
   importAction,
   importTile,
+  header,
   pageDurations,
   scale = 1,
   pageNavigation = false,
@@ -367,8 +373,8 @@ export default function BookshelfStream({
   const [renderedRows, setRenderedRows] = useState<StreamRow[] | null>(null);
   const showAction = renderedRows === rows || rows.length === 0;
   const context = useMemo(
-    () => ({ height: footerHeight, action: showAction ? importAction : undefined, scale }),
-    [footerHeight, importAction, showAction, scale],
+    () => ({ height: footerHeight, action: showAction ? importAction : undefined, scale, header }),
+    [footerHeight, importAction, showAction, scale, header],
   );
   return (
     <LibraryPageDurationsContext.Provider value={pageDurations || {}}>
