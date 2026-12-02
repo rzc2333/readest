@@ -78,12 +78,12 @@ export const ShelfNameSheet: React.FC<ShelfNameSheetProps> = ({
   return (
     <SheetPortal onBackdrop={onCancel}>
       <div
-        className='bg-base-100 eink-bordered relative w-full rounded-t-2xl border-t px-5 pb-6 sm:max-w-lg'
-        style={{ paddingTop: `${Math.max(safeAreaTop(), 8)}px` }}
+        className='bg-base-100 eink-bordered relative w-full rounded-t-2xl border-t px-5 pt-2 pb-6 sm:max-w-lg'
       >
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
+        <div style={{ height: safeAreaTop() }} />
         <h3 className='mt-2 text-center text-lg font-bold'>
           {mode === 'create' ? _('Create shelf') : _('Rename shelf')}
         </h3>
@@ -129,12 +129,12 @@ export const ShelfMenuSheet: React.FC<ShelfMenuSheetProps> = ({ onCreate, onSort
   return (
     <SheetPortal onBackdrop={onCancel}>
       <div
-        className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t px-3 pb-6 sm:max-w-lg'
-        style={{ paddingTop: `${Math.max(safeAreaTop(), 8)}px` }}
+        className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t px-3 pt-2 pb-6 sm:max-w-lg'
       >
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
+        <div style={{ height: safeAreaTop() }} />
         <button
           type='button'
           className='hover:bg-base-200 text-base-content w-full rounded-xl px-4 py-3.5 text-start text-base'
@@ -179,12 +179,12 @@ export const ShelfActionSheet: React.FC<ShelfActionSheetProps> = ({
   return (
     <SheetPortal onBackdrop={onCancel}>
       <div
-        className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t px-3 pb-6 sm:max-w-lg'
-        style={{ paddingTop: `${Math.max(safeAreaTop(), 8)}px` }}
+        className='bg-base-100 eink-bordered w-full rounded-t-2xl border-t px-3 pt-2 pb-6 sm:max-w-lg'
       >
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
+        <div style={{ height: safeAreaTop() }} />
         <p className='text-base-content/55 line-clamp-1 px-2 pb-2 text-center text-sm'>
           {shelf.name}
         </p>
