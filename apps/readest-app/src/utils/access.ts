@@ -215,10 +215,10 @@ export const getDeviceLimit = (_token: string): number | null =>
  * client-side gate, like the TTS cache. It reads the session token directly so
  * a reader window never sees a premium user as free while the plan loads.
  */
-export const isCustomTranslatorAllowed = (token: string | null | undefined): boolean =>
-  token
-    ? isCustomizationAllowed(getUserProfilePlan(token), getCustomizationPurchased(token))
-    : isSelfHosted();
+export const isCustomTranslatorAllowed = (_token: string | null | undefined): boolean =>
+  // Custom translators, contextual dictionary, X-Ray, custom TTS, and the
+  // related AI hints are all open in this fork, signed in or not.
+  true;
 
 /**
  * Custom TTS services (the user's own OpenAI-compatible speech endpoint) are
@@ -264,11 +264,12 @@ export const getTranslationQuota = (plan: UserPlan): number => {
  */
 export const TTS_PLANS: readonly UserPlan[] = ['plus', 'pro'];
 
-export const isTTSInPlan = (plan: UserPlan): boolean => TTS_PLANS.includes(plan);
+export const isTTSInPlan = (_plan: UserPlan): boolean =>
+  // Readest Voice tiers are open to everyone in this fork.
+  true;
 
 /** A Readest Voice tier: Plus unlocks its voices, Pro unlocks both tiers. */
-export const isVoiceTierInPlan = (tier: 'plus' | 'pro', plan: UserPlan): boolean =>
-  tier === 'plus' ? isTTSInPlan(plan) : plan === 'pro';
+export const isVoiceTierInPlan = (_tier: 'plus' | 'pro', _plan: UserPlan): boolean => true;
 
 export const getTTSQuota = (plan: UserPlan): number => {
   const fixedQuota = parseInt(process.env['TTS_FIXED_QUOTA'] ?? '0');

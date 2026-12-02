@@ -242,7 +242,7 @@ export const DEFAULT_SYSTEM_SETTINGS: Partial<SystemSettings> = {
   alwaysOnTop: false,
   openBookInNewWindow: true,
   alwaysShowStatusBar: false,
-  autoCheckUpdates: true,
+  autoCheckUpdates: false,
   updateChannel: 'stable',
   screenWakeLock: false,
   autohideCursor: true,
@@ -265,7 +265,7 @@ export const DEFAULT_SYSTEM_SETTINGS: Partial<SystemSettings> = {
   openLastBooks: false,
   lastOpenBooks: [],
   autoImportBooksOnOpen: false,
-  telemetryEnabled: true,
+  telemetryEnabled: false,
   discordRichPresenceEnabled: false,
   libraryViewMode: 'grid',
   librarySortBy: LibrarySortByType.Updated,
@@ -423,7 +423,7 @@ export const DEFAULT_BOOK_LAYOUT: BookLayout = {
   fullscreenClickArea: false,
   swapClickArea: false,
   disableDoubleClick: false,
-  volumeKeysToFlip: false,
+  volumeKeysToFlip: true,
   maxColumnCount: 2,
   duoBookMode: true,
   maxInlineSize: getDefaultMaxInlineSize(),
@@ -518,7 +518,7 @@ export const DEFAULT_PARAGRAPH_MODE_CONFIG: ParagraphModeConfig = {
 
 export const DEFAULT_VIEW_CONFIG: ViewConfig = {
   sideBarTab: 'toc',
-  uiLanguage: '',
+  uiLanguage: 'zh-CN',
   sortedTOC: false,
   showTOCThumbnails: true,
 

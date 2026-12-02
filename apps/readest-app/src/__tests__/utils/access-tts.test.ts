@@ -3,23 +3,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getTTSQuota, isTTSInPlan, isVoiceTierInPlan, TTS_PLANS } from '@/utils/access';
 
 describe('TTS plan gating', () => {
-  it('includes exactly plus and pro', () => {
+  it('is open to every plan in this fork', () => {
     expect(TTS_PLANS).toEqual(['plus', 'pro']);
     expect(isTTSInPlan('plus')).toBe(true);
     expect(isTTSInPlan('pro')).toBe(true);
-    expect(isTTSInPlan('free')).toBe(false);
-    expect(isTTSInPlan('purchase')).toBe(false);
+    expect(isTTSInPlan('free')).toBe(true);
+    expect(isTTSInPlan('purchase')).toBe(true);
   });
 });
 
 describe('isVoiceTierInPlan', () => {
-  it('unlocks Plus voices for Plus and Pro, Pro voices for Pro only', () => {
+  it('unlocks every voice tier for every plan in this fork', () => {
     expect(
       ['free', 'purchase', 'plus', 'pro'].map((p) => isVoiceTierInPlan('plus', p as never)),
-    ).toEqual([false, false, true, true]);
+    ).toEqual([true, true, true, true]);
     expect(
       ['free', 'purchase', 'plus', 'pro'].map((p) => isVoiceTierInPlan('pro', p as never)),
-    ).toEqual([false, false, false, true]);
+    ).toEqual([true, true, true, true]);
   });
 });
 

@@ -101,8 +101,8 @@ describe('isCustomTranslatorAllowed', () => {
     ).toBe(true);
   });
 
-  it('denies a signed-out reader', () => {
-    expect(isCustomTranslatorAllowed(null)).toBe(false);
+  it('allows a signed-out reader in this fork', () => {
+    expect(isCustomTranslatorAllowed(null)).toBe(true);
   });
 
   it('allows a signed-out reader on a self-hosted deployment', () => {
@@ -112,11 +112,11 @@ describe('isCustomTranslatorAllowed', () => {
 });
 
 describe('isAnkiAllowed', () => {
-  it('needs a paid plan or the customization purchase', () => {
-    expect(isAnkiAllowed('free', false)).toBe(false);
+  it('is open to everyone in this fork', () => {
+    expect(isAnkiAllowed('free', false)).toBe(true);
     expect(isAnkiAllowed('plus', false)).toBe(true);
     expect(isAnkiAllowed('pro', false)).toBe(true);
     expect(isAnkiAllowed('free', true)).toBe(true);
-    expect(isAnkiAllowed('purchase', false)).toBe(false);
+    expect(isAnkiAllowed('purchase', false)).toBe(true);
   });
 });
