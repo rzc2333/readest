@@ -3043,5 +3043,10 @@
   "Roxy is holding the book, waiting for your next page～": "Roxy 捧着魔法书等你翻开下一页～",
   "Roxy is delighted by all the pages you turned～": "Roxy 捧着魔法书被翻得好满足～",
   "Roxy is almost worn out from all those pages～": "Roxy 捧着魔法书快要被翻坏了～",
-  "Roxy is holding the book, waiting for your first page～": "Roxy 捧着魔法书等你翻开第一页～"
+  "Roxy is holding the book, waiting for your first page～": "Roxy 捧着魔法书等你翻开第一页～",
+  "{{count}}分钟": "{{count}}分钟",
+  "{{count}}分钟_other": "{{count}}分钟",
+  "{{hours}}小时{{minutes}}分钟": "{{hours}}小时{{minutes}}分钟",
+  "Roxy 捧着魔法书被你翻得好满足～": "Roxy 捧着魔法书被你翻得好满足～",
+  "Roxy 捧着魔法书快要被你翻坏了～": "Roxy 捧着魔法书快要被你翻坏了～"
 }

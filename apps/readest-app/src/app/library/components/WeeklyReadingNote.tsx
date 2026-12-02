@@ -54,23 +54,23 @@ const WeeklyReadingNote: React.FC = () => {
     const duration =
       seconds < 60
         ? _('{{count}}s', { count: seconds })
-        : _('{{count}}m', { count: Math.floor(seconds / 60) });
+        : _('{{count}}分钟', { count: Math.floor(seconds / 60) });
     title = _('{{period}} only {{duration}} read', { period: periodLabel, duration });
     subtitle = _('Roxy is holding the book, waiting for your next page～');
   } else if (seconds < 3600) {
     title = _('{{period}} read {{duration}}', {
       period: periodLabel,
-      duration: _('{{count}}m', { count: Math.floor(seconds / 60) }),
+      duration: _('{{count}}分钟', { count: Math.floor(seconds / 60) }),
     });
-    subtitle = _('Roxy is delighted by all the pages you turned～');
+    subtitle = _('Roxy 捧着魔法书被你翻得好满足～');
   } else {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     title = _('{{period}} read {{duration}}', {
       period: periodLabel,
-      duration: _('{{hours}}h {{minutes}}m', { hours, minutes }),
+      duration: _('{{hours}}小时{{minutes}}分钟', { hours, minutes }),
     });
-    subtitle = _('Roxy is almost worn out from all those pages～');
+    subtitle = _('Roxy 捧着魔法书快要被你翻坏了～');
   }
 
   return (

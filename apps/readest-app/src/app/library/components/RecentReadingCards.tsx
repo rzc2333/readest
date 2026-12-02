@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 
 import { Book } from '@/types/book';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -23,16 +23,39 @@ const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
 }) => {
   const _ = useTranslation();
   const { openBook } = useOpenBook({ setLoading, handleBookDownload });
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // Append a clone of the first card so a third right-swipe lands on a copy of
+  // card one; we then jump back to the real first card without animation.
+  const slides = books.length ? [...books, books[0]!] : [];
+
+  const handleScroll = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el || books.length === 0) return;
+    const perSlide = el.scrollWidth / slides.length;
+    if (el.scrollLeft >= perSlide * (books.length - 0.5)) {
+      el.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [books.length, slides.length]);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (el) el.scrollLeft = 0;
+  }, [books.length]);
 
   if (!books.length) return null;
 
   return (
-    <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-3 sm:px-5'>
-      {books.map((book) => {
+    <div
+      ref={scrollerRef}
+      onScroll={handleScroll}
+      className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-3 sm:px-5'
+    >
+      {slides.map((book, index) => {
         const percent = getProgressPercentage(book);
         return (
           <button
-            key={book.hash}
+            key={`${book.hash}-${index}`}
             type='button'
             className='flex w-full shrink-0 snap-center items-center gap-4 rounded-2xl p-4 text-start'
             style={{ backgroundColor: '#faf3e3' }}
