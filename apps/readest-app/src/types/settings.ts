@@ -577,6 +577,8 @@ export interface SystemSettings {
   autoImportBooksOnOpen: boolean;
   savedBookCoverForLockScreen: string;
   savedBookCoverForLockScreenPath: string;
+  /** Shared cover for books without their own cover; relative path in the Images base. */
+  customCoverlessCoverPath?: string;
   telemetryEnabled: boolean;
   discordRichPresenceEnabled: boolean;
   bookshelves?: BookshelfState;

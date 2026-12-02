@@ -3048,5 +3048,9 @@
   "{{count}}分钟_other": "{{count}}分钟",
   "{{hours}}小时{{minutes}}分钟": "{{hours}}小时{{minutes}}分钟",
   "Roxy 捧着魔法书被你翻得好满足～": "Roxy 捧着魔法书被你翻得好满足～",
-  "Roxy 捧着魔法书快要被你翻坏了～": "Roxy 捧着魔法书快要被你翻坏了～"
+  "Roxy 捧着魔法书快要被你翻坏了～": "Roxy 捧着魔法书快要被你翻坏了～",
+  "Cover for Books Without Covers": "无封面书籍设置",
+  "Custom Cover Image": "自定义封面图片",
+  "Applied to every book without its own cover.": "将应用于所有没有封面的书籍。",
+  "No custom image selected.": "尚未选择自定义图片。"
 }

@@ -35,6 +35,7 @@ import { canShareText } from '@/utils/share';
 import { useEinkRefreshSupported } from '@/hooks/useEinkRefreshSupported';
 import { optInTelemetry, optOutTelemetry } from '@/utils/telemetry';
 import KeyboardShortcutsSettings from './KeyboardShortcutsSettings';
+import { useFileSelector } from '@/hooks/useFileSelector';
 
 const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterReset }) => {
   const _ = useTranslation();
@@ -42,6 +43,20 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
   const { getView, getViews, getViewSettings, recreateViewer } = useReaderStore();
   const { getBookData } = useBookDataStore();
   const { settings } = useSettingsStore();
+  const { selectFiles } = useFileSelector(appService, _);
+  const customCoverlessPath = settings.customCoverlessCoverPath || '';
+  const handleSelectCoverlessCover = () => {
+    void selectFiles({ type: 'covers', multiple: false }).then(async (result) => {
+      if (result.error || result.files.length === 0) return;
+      const selected = result.files[0]!;
+      const info = await appService?.importImage(selected.path || selected.file);
+      if (!info) return;
+      saveSysSettings(envConfig, 'customCoverlessCoverPath', info.path);
+    });
+  };
+  const handleClearCoverlessCover = () => {
+    saveSysSettings(envConfig, 'customCoverlessCoverPath', '');
+  };
   const { applyEinkMode } = useEinkMode();
   const bookData = getBookData(bookKey);
   const viewSettings = getViewSettings(bookKey) || settings.globalViewSettings;
@@ -916,13 +931,21 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
         />
       </BoxedList>
 
-      <BoxedList title={_('Privacy')} data-setting-id='settings.control.telemetry'>
-        <SettingsSwitchRow
-          label={_('Help improve Readest')}
-          description={isTelemetryEnabled ? _('Sharing anonymized statistics') : ''}
-          checked={isTelemetryEnabled}
-          onChange={toggleTelemetry}
-        />
+      <BoxedList title={_('Cover for Books Without Covers')} data-setting-id='settings.control.customCoverlessCover'>
+        <SettingsRow
+          label={_('Custom Cover Image')}
+          description={customCoverlessPath ? _('Applied to every book without its own cover.') : _('No custom image selected.')}
+          data-setting-id='settings.control.customCoverlessCover.select'
+        >
+          <button type='button' className='btn btn-ghost eink-bordered min-h-11' onClick={handleSelectCoverlessCover}>
+            {_('Select')}
+          </button>
+          {customCoverlessPath && (
+            <button type='button' className='btn btn-ghost eink-bordered min-h-11' onClick={handleClearCoverlessCover}>
+              {_('Clear')}
+            </button>
+          )}
+        </SettingsRow>
       </BoxedList>
     </div>
   );

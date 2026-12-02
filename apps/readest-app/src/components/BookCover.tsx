@@ -9,6 +9,7 @@ import { getInitializedAppService } from '@/services/environment';
 import { observeCoverForThumbnail } from '@/services/coverThumbnailService';
 import { useDefaultBookshelfCovers } from '@/hooks/useDefaultBookshelfCovers';
 import { useLibraryStore } from '@/store/libraryStore';
+import { useSettingsStore } from '@/store/settingsStore';
 
 export const HideBookCoversContext = createContext<boolean | undefined>(undefined);
 export const PlainPlaceholderCoversContext = createContext<boolean | undefined>(undefined);
@@ -49,10 +50,34 @@ const BookCover: React.FC<BookCoverProps> = memo<BookCoverProps>(
     const usableThumbnail = matchingThumbnail === failedThumbnailUrl ? null : matchingThumbnail;
     const metadataCoverImageUrl = book.metadata?.coverImageUrl || null;
     const coverImageUrl = metadataCoverImageUrl || usableThumbnail || book.coverImageUrl || null;
+    const customCoverlessPath = useSettingsStore(
+      (state) => state.settings.customCoverlessCoverPath,
+    );
+    const [customCoverlessUrl, setCustomCoverlessUrl] = useState<string | null>(null);
+    useEffect(() => {
+      const appService = getInitializedAppService();
+      if (!customCoverlessPath || !appService) {
+        setCustomCoverlessUrl(null);
+        return;
+      }
+      let cancelled = false;
+      void appService
+        .resolveFilePath(customCoverlessPath, 'Images')
+        .then(async (absolute) => {
+          const url = await appService.getImageURL(absolute);
+          if (!cancelled) setCustomCoverlessUrl(url);
+        })
+        .catch(() => {
+          if (!cancelled) setCustomCoverlessUrl(null);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, [customCoverlessPath]);
     const shelfHideCovers = useContext(HideBookCoversContext);
     const defaultShelfCovers = useDefaultBookshelfCovers();
     const hideCovers = shelfHideCovers ?? defaultShelfCovers.hideCovers;
-    const displayCoverUrl = hideCovers ? null : coverImageUrl;
+    const displayCoverUrl = hideCovers ? null : (coverImageUrl || customCoverlessUrl);
     const shelfPlainCovers = useContext(PlainPlaceholderCoversContext);
     // Hidden covers and the plain option share the neutral title panel.
     const plainFallback =

@@ -676,6 +676,10 @@ const compareBookByCriterion = (
  *   Independent of the primary direction (issue #5119), so callers must NOT apply
  *   their own direction multiplier on top of this comparator.
  */
+/** True when a book has its own cover image (as opposed to a generated placeholder). */
+export const hasBookCover = (book: Book): boolean =>
+  !!(book.metadata?.coverImageUrl || book.coverImageUrl);
+
 export const createBookSorter =
   (
     sortBy: string,
@@ -687,6 +691,10 @@ export const createBookSorter =
     sortOrder?: LibrarySortCriterion[],
   ) =>
   (a: Book, b: Book): number => {
+    // Books with a real cover always come before coverless ones, regardless
+    // of the selected sort criterion.
+    const coverRank = Number(!hasBookCover(a)) - Number(!hasBookCover(b));
+    if (coverRank !== 0) return coverRank;
     if (sortOrder && sortOrder.length > 0) {
       for (const criterion of sortOrder) {
         const cmp = compareBookByCriterion(
