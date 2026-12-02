@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { Book } from '@/types/book';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -15,7 +15,16 @@ interface RecentReadingCardsProps {
   ) => Promise<boolean>;
 }
 
-/** The three most recently read books as Koodo-style cream progress cards. */
+const SWIPE_THRESHOLD = 40;
+
+/**
+ * The three most recently read books as Koodo-style cream progress cards.
+ *
+ * A transform-based carousel instead of native scrolling: rendering
+ * `[1,2,3,1,2,3,1,2,3]`-style clones around the three real slides lets a swipe
+ * past either end wrap seamlessly — the transition is only disabled for the
+ * instant the index teleports between the clone groups, so no flicker shows.
+ */
 const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
   books,
   setLoading,
@@ -23,68 +32,88 @@ const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
 }) => {
   const _ = useTranslation();
   const { openBook } = useOpenBook({ setLoading, handleBookDownload });
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(books.length); // start on the middle copy
+  const [animate, setAnimate] = useState(true);
+  const touchStartX = useRef<number | null>(null);
 
-  // Three identical groups: start in the middle. When the user reaches either
-  // outer group we jump by exactly one group width, so the visible card does
-  // not change and swiping can continue in both directions forever.
-  const slides = books.length ? [...books, ...books, ...books] : [];
+  const count = books.length;
+  const slides = count ? [...books, ...books, ...books] : [];
 
-  const handleScroll = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el || books.length === 0) return;
-    const groupWidth = el.scrollWidth / 3;
-    if (el.scrollLeft < groupWidth * 0.5) {
-      el.scrollLeft += groupWidth;
-    } else if (el.scrollLeft > groupWidth * 1.5) {
-      el.scrollLeft -= groupWidth;
+  const goTo = (next: number, smooth: boolean) => {
+    setAnimate(smooth);
+    setIndex(next);
+  };
+
+  const step = (direction: number) => {
+    if (!count) return;
+    const next = index + direction;
+    if (next >= count * 2 || next < count) {
+      // Leaving the clone range: teleport to the equivalent slide one group
+      // away. The neighbouring slide shows the same book, so the instant jump
+      // is invisible, and swiping can continue in both directions forever.
+      goTo(next < count ? next + count : next - count, false);
+    } else {
+      goTo(next, true);
     }
-  }, [books.length]);
+  };
 
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (el && books.length) el.scrollLeft = el.scrollWidth / 3;
-  }, [books.length]);
-
-  if (!books.length) return null;
+  if (!count) return null;
 
   return (
     <div
-      ref={scrollerRef}
-      onScroll={handleScroll}
-      className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 pt-3 sm:px-5'
+      className='overflow-hidden pt-3'
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0]!.clientX;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null) return;
+        const delta = e.changedTouches[0]!.clientX - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(delta) < SWIPE_THRESHOLD) return;
+        step(delta < 0 ? 1 : -1);
+      }}
     >
-      {slides.map((book, index) => {
-        const percent = getProgressPercentage(book);
-        return (
-          <button
-            key={`${book.hash}-${index}`}
-            type='button'
-            className='flex w-full shrink-0 snap-center items-center gap-4 rounded-2xl p-4 text-start'
-            style={{ backgroundColor: '#faf3e3' }}
-            onClick={() => void openBook(book)}
-          >
-            <div className='h-32 w-22 shrink-0 overflow-hidden rounded-lg shadow-sm'>
-              <BookCover book={book} className='h-full w-full' />
-            </div>
-            <div className='flex min-w-0 flex-1 flex-col gap-1'>
-              <div className='line-clamp-2 text-[15px] font-bold text-[#4a3f30]'>{book.title}</div>
-              {book.author ? (
-                <div className='line-clamp-1 text-xs text-[#8c7d66]'>{book.author}</div>
-              ) : null}
-              <div className='mt-auto text-xs text-[#8c7d66]'>
-                {_('Reading progress')}: {percent}%
+      <div
+        className='flex'
+        style={{
+          transform: `translateX(calc(${-index * 100}% - ${index * 12}px))`,
+          transition: animate ? 'transform 300ms ease-out' : 'none',
+        }}
+      >
+        {slides.map((book, slideIndex) => {
+          const percent = getProgressPercentage(book);
+          return (
+            <button
+              key={`${book.hash}-${slideIndex}`}
+              type='button'
+              className='mx-1.5 flex w-full shrink-0 items-center gap-4 rounded-2xl p-4 text-start'
+              style={{ backgroundColor: '#faf3e3' }}
+              onClick={() => void openBook(book)}
+            >
+              <div className='h-32 w-22 shrink-0 overflow-hidden rounded-lg shadow-sm'>
+                <BookCover book={book} className='h-full w-full' />
               </div>
-              <div className='mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#e8dfc8]'>
-                <div
-                  className='h-full rounded-full bg-[#c89b5a]'
-                  style={{ width: `${percent}%` }}
-                />
+              <div className='flex min-w-0 flex-1 flex-col gap-1'>
+                <div className='line-clamp-2 text-[15px] font-bold text-[#4a3f30]'>
+                  {book.title}
+                </div>
+                {book.author ? (
+                  <div className='line-clamp-1 text-xs text-[#8c7d66]'>{book.author}</div>
+                ) : null}
+                <div className='mt-auto text-xs text-[#8c7d66]'>
+                  {_('Reading progress')}: {percent}%
+                </div>
+                <div className='mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#e8dfc8]'>
+                  <div
+                    className='h-full rounded-full bg-[#c89b5a]'
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
               </div>
-            </div>
-          </button>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };

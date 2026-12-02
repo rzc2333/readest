@@ -77,7 +77,15 @@ const BookCover: React.FC<BookCoverProps> = memo<BookCoverProps>(
     const shelfHideCovers = useContext(HideBookCoversContext);
     const defaultShelfCovers = useDefaultBookshelfCovers();
     const hideCovers = shelfHideCovers ?? defaultShelfCovers.hideCovers;
-    const displayCoverUrl = hideCovers ? null : (coverImageUrl || customCoverlessUrl);
+    // A book is truly coverless when import found no cover (no coverHash and
+    // no explicit metadata URL): `coverImageUrl` is then a dangling URL to a
+    // cover.png that does not exist, so the custom image must come first.
+    const bookHasCover = book.coverHash != null || !!metadataCoverImageUrl;
+    const displayCoverUrl = hideCovers
+      ? null
+      : bookHasCover
+        ? coverImageUrl
+        : (customCoverlessUrl || coverImageUrl);
     const shelfPlainCovers = useContext(PlainPlaceholderCoversContext);
     // Hidden covers and the plain option share the neutral title panel.
     const plainFallback =
@@ -110,9 +118,9 @@ const BookCover: React.FC<BookCoverProps> = memo<BookCoverProps>(
     // Reset during render, not in an effect: a cached cover can report `load`
     // before a mount effect runs, and the effect would then hide the spine for
     // good (a carousel remounts covers as they scroll back into view).
-    const [prevCoverImageUrl, setPrevCoverImageUrl] = useState(coverImageUrl);
-    if (coverImageUrl !== prevCoverImageUrl) {
-      setPrevCoverImageUrl(coverImageUrl);
+    const [prevDisplayCoverUrl, setPrevDisplayCoverUrl] = useState(displayCoverUrl);
+    if (displayCoverUrl !== prevDisplayCoverUrl) {
+      setPrevDisplayCoverUrl(displayCoverUrl);
       setImageLoaded(false);
       setImageError(false);
     }

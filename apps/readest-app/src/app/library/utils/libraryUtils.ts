@@ -678,10 +678,10 @@ const compareBookByCriterion = (
  */
 /** True when a book has its own cover image (as opposed to a generated placeholder). */
 export const hasBookCover = (book: Book): boolean =>
-  // coverHash is set from the actual cover.png on import; coverImageUrl is
-  // often empty even when a real cover exists (it comes from the thumbnail
-  // store at render time), so it cannot be trusted for sorting.
-  !!book.coverHash || !!(book.metadata?.coverImageUrl || book.coverImageUrl);
+  // coverHash is the only reliable marker: import always writes a
+  // `coverImageUrl` string (a getURL of cover.png) even when the file does
+  // not exist, so URL fields cannot tell covered from coverless.
+  book.coverHash != null || !!book.metadata?.coverImageUrl;
 
 export const createBookSorter =
   (
