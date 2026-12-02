@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useState } from 'react';
-import { MdCheckCircle, MdCheckCircleOutline, MdOutlineOfflinePin } from 'react-icons/md';
+import { MdCheckCircle, MdCheckCircleOutline, MdOutlineOfflinePin, MdPushPin } from 'react-icons/md';
 import {
   LiaCloudUploadAltSolid,
   LiaCloudDownloadAltSolid,
@@ -188,6 +188,11 @@ const BookItem: React.FC<BookItemProps> = ({
         )}
         {bookSelected && (
           <div className='absolute inset-0 bg-black opacity-30 transition-opacity duration-300'></div>
+        )}
+        {book.pinned && (
+          <div className='absolute bottom-1 left-1' title={_('Pinned')} aria-label={_('Pinned')}>
+            <MdPushPin className='fill-blue-500 drop-shadow-xs' />
+          </div>
         )}
         {isSelectMode && (
           <div className='absolute bottom-1 right-1'>

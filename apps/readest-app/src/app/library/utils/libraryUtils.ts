@@ -691,10 +691,15 @@ export const createBookSorter =
     sortOrder?: LibrarySortCriterion[],
   ) =>
   (a: Book, b: Book): number => {
-    // Books with a real cover always come before coverless ones, regardless
-    // of the selected sort criterion.
-    const coverRank = Number(!hasBookCover(a)) - Number(!hasBookCover(b));
-    if (coverRank !== 0) return coverRank;
+    // Pinned books always come first. Among pinned books the cover rule does
+    // not apply (they mix together), and the normal sort decides their order.
+    const pinRank = Number(!a.pinned) - Number(!b.pinned);
+    if (pinRank !== 0) return pinRank;
+    if (!a.pinned && !b.pinned) {
+      // Books with a real cover come before coverless ones.
+      const coverRank = Number(!hasBookCover(a)) - Number(!hasBookCover(b));
+      if (coverRank !== 0) return coverRank;
+    }
     if (sortOrder && sortOrder.length > 0) {
       for (const criterion of sortOrder) {
         const cmp = compareBookByCriterion(

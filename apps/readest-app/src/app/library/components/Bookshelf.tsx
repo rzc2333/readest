@@ -877,6 +877,25 @@ const Bookshelf: React.FC<BookshelfProps> = ({
     setShowSelectModeActions(true);
   };
 
+  const selectedBookObjects = useMemo(() => {
+    const hashes = expandBookshelfSelection(getSelectedBooks(), sortedBookshelfItems);
+    return hashes
+      .map((hash) => filteredBooks.find((book) => book.hash === hash))
+      .filter((book): book is Book => !!book);
+  }, [selectedBookSet, filteredBooks, sortedBookshelfItems, getSelectedBooks]);
+  const allPinned = selectedBookObjects.length > 0 && selectedBookObjects.every((book) => book.pinned);
+
+  const togglePinSelectedBooks = async () => {
+    if (selectedBookObjects.length === 0) return;
+    const pin = !allPinned;
+    const updated = selectedBookObjects.map((book) => ({
+      ...book,
+      pinned: pin,
+      updatedAt: Date.now(),
+    }));
+    await updateBooks(envConfig, updated);
+  };
+
   const handleUpdateReadingStatus = useCallback(
     async (book: Book, status: ReadingStatus | undefined) => {
       const updatedBook = withReadingStatus(book, status);
@@ -1557,6 +1576,8 @@ const Bookshelf: React.FC<BookshelfProps> = ({
           onSend={sendSelectedBook}
           onPack={handlePackSelectedBooks}
           onRemoveFromShelf={shelfView ? removeSelectedFromShelves : undefined}
+          onPin={togglePinSelectedBooks}
+          allPinned={allPinned}
           onDelete={deleteSelectedBooks}
           onCancel={() => handleSetSelectMode(false)}
         />

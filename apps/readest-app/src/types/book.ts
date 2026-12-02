@@ -131,6 +131,8 @@ export interface Book {
   // metadataUpdatedAt.
   groupUpdatedAt?: number | null;
   tags?: string[];
+  /** Pinned to the top of the library, ahead of the cover-first ordering. */
+  pinned?: boolean;
   coverImageUrl?: string | null;
   // Partial MD5 of the local cover.png. Content-addressed cover-change signal:
   // a peer re-downloads the cover iff its synced value differs from the local

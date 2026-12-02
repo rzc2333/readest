@@ -12,6 +12,7 @@ import {
   MdOutlineArchive,
   MdOutlineSettings,
   MdOutlineRemoveCircle,
+  MdPushPin,
 } from 'react-icons/md';
 import { IoShareSocialOutline } from 'react-icons/io5';
 import { LuFolderPlus } from 'react-icons/lu';
@@ -53,6 +54,9 @@ interface SelectModeActionsProps {
   // Shown only on the shelves page, where removing books from the shelf is the
   // bulk replacement for the per-cover buttons the home library never needed.
   onRemoveFromShelf?: () => void;
+  /** Pin / unpin the selected books. `allPinned` controls the label. */
+  onPin?: () => void;
+  allPinned?: boolean;
   onDelete: () => void;
   onCancel: () => void;
   // Reports the popup's rendered height (including its safe-area padding) so the
@@ -78,6 +82,8 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
   onSendNearby,
   onPack,
   onRemoveFromShelf,
+  onPin,
+  allPinned = false,
   onDelete,
   onCancel,
   onHeightChange,
@@ -243,6 +249,18 @@ const SelectModeActions: React.FC<SelectModeActionsProps> = ({
           >
             <MdOutlineRemoveCircle />
             <div>{_('Remove from shelf')}</div>
+          </button>
+        )}
+        {onPin && (
+          <button
+            onClick={onPin}
+            className={clsx(
+              'flex flex-col items-center justify-center gap-1',
+              !hasSelection && 'btn-disabled opacity-50',
+            )}
+          >
+            <MdPushPin />
+            <div>{allPinned ? _('Unpin') : _('Pin')}</div>
           </button>
         )}
         <button

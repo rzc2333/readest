@@ -206,6 +206,12 @@ export const presentBookshelf = (
         const isAGroup = 'books' in a;
         const isBGroup = 'books' in b;
 
+        // Pinned books (and groups containing one) always come first.
+        const pinRank =
+          Number(!(isAGroup ? a.books.some((book) => book.pinned) : a.pinned)) -
+          Number(!(isBGroup ? b.books.some((book) => book.pinned) : b.pinned));
+        if (pinRank !== 0) return pinRank;
+
         // If both are books, use book sorter
         if (!isAGroup && !isBGroup) {
           return bookSorter(a, b);
