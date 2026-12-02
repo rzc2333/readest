@@ -45,17 +45,24 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
   const { settings } = useSettingsStore();
   const { selectFiles } = useFileSelector(appService, _);
   const customCoverlessPath = settings.customCoverlessCoverPath || '';
+  // A fresh settings object is required so BookCover's useSettingsStore
+  // subscription actually re-renders with the new path.
+  const persistCoverlessCover = (path: string) => {
+    const store = useSettingsStore.getState();
+    store.setSettings({ ...store.settings, customCoverlessCoverPath: path });
+    void store.saveSettings(envConfig, useSettingsStore.getState().settings);
+  };
   const handleSelectCoverlessCover = () => {
     void selectFiles({ type: 'covers', multiple: false }).then(async (result) => {
       if (result.error || result.files.length === 0) return;
       const selected = result.files[0]!;
       const info = await appService?.importImage(selected.path || selected.file);
       if (!info) return;
-      saveSysSettings(envConfig, 'customCoverlessCoverPath', info.path);
+      persistCoverlessCover(info.path);
     });
   };
   const handleClearCoverlessCover = () => {
-    saveSysSettings(envConfig, 'customCoverlessCoverPath', '');
+    persistCoverlessCover('');
   };
   const { applyEinkMode } = useEinkMode();
   const bookData = getBookData(bookKey);

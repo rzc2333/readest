@@ -22,7 +22,6 @@ import { MdArrowBackIosNew, MdArrowForwardIos, MdDragIndicator } from 'react-ico
 
 import { CustomShelf } from '@/types/settings';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useThemeStore } from '@/store/themeStore';
 import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import { getDirFromUILanguage } from '@/utils/rtl';
 
@@ -49,8 +48,6 @@ const SheetPortal: React.FC<{ children: React.ReactNode; onBackdrop?: () => void
     <div className={clsx('relative w-full', !full && 'max-w-lg')}>{children}</div>
   </div>
 );
-
-const safeAreaTop = (): number => useThemeStore.getState().safeAreaInsets?.top ?? 0;
 
 interface ShelfNameSheetProps {
   mode: 'create' | 'rename';
@@ -83,7 +80,6 @@ export const ShelfNameSheet: React.FC<ShelfNameSheetProps> = ({
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
-        <div style={{ height: safeAreaTop() }} />
         <h3 className='mt-2 text-center text-lg font-bold'>
           {mode === 'create' ? _('Create shelf') : _('Rename shelf')}
         </h3>
@@ -134,7 +130,6 @@ export const ShelfMenuSheet: React.FC<ShelfMenuSheetProps> = ({ onCreate, onSort
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
-        <div style={{ height: safeAreaTop() }} />
         <button
           type='button'
           className='hover:bg-base-200 text-base-content w-full rounded-xl px-4 py-3.5 text-start text-base'
@@ -184,7 +179,6 @@ export const ShelfActionSheet: React.FC<ShelfActionSheetProps> = ({
         <div className='flex justify-center py-2'>
           <div className='bg-base-content/25 h-1 w-10 rounded-full' />
         </div>
-        <div style={{ height: safeAreaTop() }} />
         <p className='text-base-content/55 line-clamp-1 px-2 pb-2 text-center text-sm'>
           {shelf.name}
         </p>

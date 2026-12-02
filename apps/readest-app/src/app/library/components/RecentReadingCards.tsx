@@ -25,22 +25,25 @@ const RecentReadingCards: React.FC<RecentReadingCardsProps> = ({
   const { openBook } = useOpenBook({ setLoading, handleBookDownload });
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  // Append a clone of the first card so a third right-swipe lands on a copy of
-  // card one; we then jump back to the real first card without animation.
-  const slides = books.length ? [...books, books[0]!] : [];
+  // Three identical groups: start in the middle. When the user reaches either
+  // outer group we jump by exactly one group width, so the visible card does
+  // not change and swiping can continue in both directions forever.
+  const slides = books.length ? [...books, ...books, ...books] : [];
 
   const handleScroll = useCallback(() => {
     const el = scrollerRef.current;
     if (!el || books.length === 0) return;
-    const perSlide = el.scrollWidth / slides.length;
-    if (el.scrollLeft >= perSlide * (books.length - 0.5)) {
-      el.scrollTo({ left: 0, behavior: 'auto' });
+    const groupWidth = el.scrollWidth / 3;
+    if (el.scrollLeft < groupWidth * 0.5) {
+      el.scrollLeft += groupWidth;
+    } else if (el.scrollLeft > groupWidth * 1.5) {
+      el.scrollLeft -= groupWidth;
     }
-  }, [books.length, slides.length]);
+  }, [books.length]);
 
   useEffect(() => {
     const el = scrollerRef.current;
-    if (el) el.scrollLeft = 0;
+    if (el && books.length) el.scrollLeft = el.scrollWidth / 3;
   }, [books.length]);
 
   if (!books.length) return null;
