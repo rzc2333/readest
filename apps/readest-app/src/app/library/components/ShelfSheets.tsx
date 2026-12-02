@@ -22,6 +22,7 @@ import { MdArrowBackIosNew, MdArrowForwardIos, MdDragIndicator } from 'react-ico
 
 import { CustomShelf } from '@/types/settings';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useThemeStore } from '@/store/themeStore';
 import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import { getDirFromUILanguage } from '@/utils/rtl';
 
