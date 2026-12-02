@@ -931,6 +931,15 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
         />
       </BoxedList>
 
+      <BoxedList title={_('Privacy')} data-setting-id='settings.control.telemetry'>
+        <SettingsSwitchRow
+          label={_('Help improve Readest')}
+          description={isTelemetryEnabled ? _('Sharing anonymized statistics') : ''}
+          checked={isTelemetryEnabled}
+          onChange={toggleTelemetry}
+        />
+      </BoxedList>
+
       <BoxedList title={_('Cover for Books Without Covers')} data-setting-id='settings.control.customCoverlessCover'>
         <SettingsRow
           label={_('Custom Cover Image')}
