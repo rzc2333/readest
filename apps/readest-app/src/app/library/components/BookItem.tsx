@@ -189,11 +189,6 @@ const BookItem: React.FC<BookItemProps> = ({
         {bookSelected && (
           <div className='absolute inset-0 bg-black opacity-30 transition-opacity duration-300'></div>
         )}
-        {book.pinned && (
-          <div className='absolute bottom-1 left-1' title={_('Pinned')} aria-label={_('Pinned')}>
-            <MdPushPin className='fill-blue-500 drop-shadow-xs' />
-          </div>
-        )}
         {isSelectMode && (
           <div className='absolute bottom-1 right-1'>
             {bookSelected ? (
@@ -324,6 +319,15 @@ const BookItem: React.FC<BookItemProps> = ({
                   aria-label={_('Available Offline')}
                 >
                   <MdOutlineOfflinePin size={iconSize15} />
+                </div>
+              )}
+              {book.pinned && (
+                <div
+                  className='pt-0.5 sm:pt-px'
+                  title={_('Pinned')}
+                  aria-label={_('Pinned')}
+                >
+                  <MdPushPin size={iconSize15} className='text-blue-500' />
                 </div>
               )}
               {isTransferring
