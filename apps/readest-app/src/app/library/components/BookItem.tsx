@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useState } from 'react';
-import { MdCheckCircle, MdCheckCircleOutline, MdOutlineOfflinePin, MdPushPinOutlined } from 'react-icons/md';
+import { MdCheckCircle, MdCheckCircleOutline, MdOutlineOfflinePin, MdOutlinePushPin } from 'react-icons/md';
 import {
   LiaCloudUploadAltSolid,
   LiaCloudDownloadAltSolid,
@@ -327,7 +327,7 @@ const BookItem: React.FC<BookItemProps> = ({
                   title={_('Pinned')}
                   aria-label={_('Pinned')}
                 >
-                  <MdPushPinOutlined size={iconSize15} />
+                  <MdOutlinePushPin size={iconSize15} />
                 </div>
               )}
               {isTransferring
