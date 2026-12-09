@@ -103,6 +103,10 @@ jobs:
           pnpm tauri icon ../../data/icons/readest-book.png
           # init/icon rewrite tracked files; restore the branch's committed state.
           git checkout .
+          # `tauri icon` derives every layer from one flat source, so it flattens the
+          # adaptive launcher (foreground / monochrome). The committed icon set under
+          # icons/android holds real per-density layers; make it authoritative.
+          cp -R src-tauri/icons/android/. src-tauri/gen/android/app/src/main/res/
 
           cat > src-tauri/gen/android/keystore.properties <<EOF
           keyAlias=readest
