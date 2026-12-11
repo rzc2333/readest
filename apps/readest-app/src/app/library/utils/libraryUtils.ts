@@ -738,11 +738,19 @@ export const createBookSorter =
  * existing sort convention. NB: `updatedAt` is last-modified (also bumped by
  * status/metadata edits and sync), not strictly last-read. Independent of the
  * main shelf's sort/grouping — always a flat, recency slice.
+ *
+ * `excludeHashes` drops books that live on a custom shelf: those are already
+ * absent from the home library, so reading one must not push it back onto the
+ * cards above it.
  */
-export const selectRecentShelfBooks = (books: Book[], count: number): Book[] => {
+export const selectRecentShelfBooks = (
+  books: Book[],
+  count: number,
+  excludeHashes?: ReadonlySet<string>,
+): Book[] => {
   const byRecency = createBookSorter(LibrarySortByType.Updated, '');
   return books
-    .filter(isCurrentlyReadingBook)
+    .filter((book) => isCurrentlyReadingBook(book) && !excludeHashes?.has(book.hash))
     .sort((a, b) => -byRecency(a, b))
     .slice(0, count);
 };

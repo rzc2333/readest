@@ -94,6 +94,23 @@ describe('selectRecentShelfBooks', () => {
     expect(selectRecentShelfBooks(books, 10)).toHaveLength(2);
   });
 
+  it('excludes books filed on a custom shelf, however recently read', () => {
+    const onShelf = createMockBook({ hash: 'shelved', updatedAt: 9000 });
+    const inLibrary = createMockBook({ hash: 'library', updatedAt: 1000 });
+
+    const result = selectRecentShelfBooks([onShelf, inLibrary], 10, new Set<string>(['shelved']));
+
+    expect(result.map((book) => book.hash)).toEqual(['library']);
+  });
+
+  it('keeps every book when the exclusion set is empty or absent', () => {
+    const a = createMockBook({ hash: 'a', updatedAt: 2000 });
+    const b = createMockBook({ hash: 'b', updatedAt: 1000 });
+
+    expect(selectRecentShelfBooks([a, b], 10, new Set<string>())).toHaveLength(2);
+    expect(selectRecentShelfBooks([a, b], 10)).toHaveLength(2);
+  });
+
   it('returns an empty array when there are no books', () => {
     expect(selectRecentShelfBooks([], 10)).toEqual([]);
   });

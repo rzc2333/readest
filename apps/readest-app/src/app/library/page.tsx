@@ -102,6 +102,7 @@ import {
   BookshelfGroupRecoveryError,
   recoverBookshelfGroupChanges,
 } from '@/services/bookshelves/groupChanges';
+import { getShelvedBookHashes } from '@/services/customShelves';
 import { LibraryGroupByType } from '@/types/settings';
 import { BookMetadata } from '@/libs/document';
 import { AboutWindow } from '@/components/AboutWindow';
@@ -348,6 +349,12 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
 
   const iconSize = useResponsiveSize(18);
   const viewSettings = settings.globalViewSettings;
+  // Books filed on a custom shelf are gone from the home library; the cards
+  // above it must not pull them back in once they get read.
+  const shelvedHashes = React.useMemo(
+    () => getShelvedBookHashes(settings),
+    [settings.customShelves],
+  );
   const demoBooks = useDemoBooks();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const handleScrollerRef = useCallback((el: HTMLDivElement | null) => {
@@ -2155,7 +2162,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
                 !isSelectMode && !shelvesViewOpen ? (
                   <>
                     <RecentReadingCards
-                      books={selectRecentShelfBooks(libraryBooks, 3)}
+                      books={selectRecentShelfBooks(libraryBooks, 3, shelvedHashes)}
                       setLoading={setLoading}
                       handleBookDownload={handleBookDownload}
                     />
