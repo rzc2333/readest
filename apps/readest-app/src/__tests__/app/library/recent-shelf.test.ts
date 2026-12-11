@@ -111,6 +111,71 @@ describe('selectRecentShelfBooks', () => {
     expect(selectRecentShelfBooks([a, b], 10)).toHaveLength(2);
   });
 
+  it('evicts one card per read, so no slot is frozen', () => {
+    const books = Array.from({ length: 6 }, (_, index) =>
+      createMockBook({ hash: `book-${index + 1}`, updatedAt: 0, progress: undefined }),
+    );
+    const slots = () => selectRecentShelfBooks(books, 3).map((book) => book.hash);
+
+    const windows: string[][] = [];
+    books.forEach((book, index) => {
+      // What the reader does: the book gets progress and a fresh read stamp.
+      book.progress = [1, 100];
+      book.updatedAt = 1000 + index;
+      book.lastReadAt = 1000 + index;
+      windows.push(slots());
+    });
+
+    expect(windows).toEqual([
+      ['book-1'],
+      ['book-2', 'book-1'],
+      ['book-3', 'book-2', 'book-1'],
+      ['book-4', 'book-3', 'book-2'],
+      ['book-5', 'book-4', 'book-3'],
+      ['book-6', 'book-5', 'book-4'],
+    ]);
+  });
+
+  it('orders strictly by recency even when a book is pinned or has no cover', () => {
+    const pinned = createMockBook({ hash: 'pinned', updatedAt: 1000, pinned: true });
+    const coverless = createMockBook({ hash: 'coverless', updatedAt: 2000, coverHash: null });
+    const newest = createMockBook({ hash: 'newest', updatedAt: 3000, coverHash: 'abc' });
+
+    const result = selectRecentShelfBooks([coverless, newest, pinned], 3);
+
+    expect(result.map((book) => book.hash)).toEqual(['newest', 'coverless', 'pinned']);
+  });
+
+  it('breaks a timestamp tie by hash so the row is stable between renders', () => {
+    const a = createMockBook({ hash: 'a', updatedAt: 1000 });
+    const b = createMockBook({ hash: 'b', updatedAt: 1000 });
+
+    expect(selectRecentShelfBooks([b, a], 2).map((book) => book.hash)).toEqual(['a', 'b']);
+    expect(selectRecentShelfBooks([a, b], 2).map((book) => book.hash)).toEqual(['a', 'b']);
+  });
+
+  it('sinks a book with a missing timestamp instead of letting it hold a slot', () => {
+    const broken = createMockBook({ hash: 'broken', updatedAt: undefined as unknown as number });
+    const read = createMockBook({ hash: 'read', updatedAt: 1000 });
+
+    expect(selectRecentShelfBooks([broken, read], 1).map((book) => book.hash)).toEqual(['read']);
+  });
+
+  it('orders by lastReadAt when updatedAt was raised by a non-reading change', () => {
+    // Re-uploaded/re-synced after being read: updatedAt jumps ahead, but nobody
+    // has opened the book since.
+    const bumpedBySync = createMockBook({
+      hash: 'read-first',
+      updatedAt: 9000,
+      lastReadAt: 1000,
+    });
+    const readLater = createMockBook({ hash: 'read-last', updatedAt: 5000, lastReadAt: 5000 });
+
+    const result = selectRecentShelfBooks([bumpedBySync, readLater], 2);
+
+    expect(result.map((book) => book.hash)).toEqual(['read-last', 'read-first']);
+  });
+
   it('returns an empty array when there are no books', () => {
     expect(selectRecentShelfBooks([], 10)).toEqual([]);
   });

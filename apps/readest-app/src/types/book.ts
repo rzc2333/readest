@@ -161,6 +161,12 @@ export interface Book {
   progress?: [number, number] | null; // Add progress field: [current, total], 1-based page number
   readingStatus?: ReadingStatus;
   readingStatusUpdatedAt?: number; // ms; bumped only when readingStatus changes
+  // ms; bumped every time reading progress is recorded. The "recently read" row
+  // keys off this instead of `updatedAt`, which is whole-row last-modified and
+  // is also stamped by uploads, syncs and re-imports — so a book could be
+  // dragged back to the top of the row (or pinned to one slot) without anyone
+  // reading it.
+  lastReadAt?: number;
   primaryLanguage?: string;
   // The book carries its own recorded narration (EPUB 3 Media Overlays), so the
   // library can badge it without opening the file. Derived from the file on

@@ -733,11 +733,24 @@ export const createBookSorter =
 /**
  * Pick the books for the recently-read shelf: most-recently-read first, capped
  * at `count`. Only currently-reading books qualify (see `isCurrentlyReadingBook`):
- * finished, abandoned and freshly-imported books are left off. Recency uses
- * `updatedAt` (the library's "Updated" sort key) so the row matches the app's
- * existing sort convention. NB: `updatedAt` is last-modified (also bumped by
- * status/metadata edits and sync), not strictly last-read. Independent of the
- * main shelf's sort/grouping — always a flat, recency slice.
+ * finished, abandoned and freshly-imported books are left off. Recency is
+ * `lastReadAt` — stamped only where progress is recorded — falling back to
+ * `updatedAt` for books read before that field existed. `updatedAt` alone is
+ * whole-row last-modified (uploads, syncs and re-imports bump it too), so a
+ * book could ride to the top, or hold one slot, without anyone reading it.
+ * Independent of the main shelf's sort/grouping — always a flat, recency slice.
+ *
+ * Deliberately NOT `createBookSorter`: that comparator ranks pinned books and
+ * covers ahead of everything else regardless of the sort direction (issue
+ * #5119), so negating it for newest-first also inverted those buckets —
+ * coverless books floated in front of covered ones, and a pinned book sat at
+ * the tail of the row no matter what was read afterwards. This is a plain,
+ * strict newest-first order with a deterministic tiebreak: reading a book
+ * always puts it first and drops the oldest read off the row.
+ *
+ * A missing or unparseable `updatedAt` is coerced to 0 rather than compared as
+ * NaN: `Array.sort` reads NaN as "tie", which would let such a book keep its
+ * slot forever.
  *
  * `excludeHashes` drops books that live on a custom shelf: those are already
  * absent from the home library, so reading one must not push it back onto the
@@ -748,10 +761,13 @@ export const selectRecentShelfBooks = (
   count: number,
   excludeHashes?: ReadonlySet<string>,
 ): Book[] => {
-  const byRecency = createBookSorter(LibrarySortByType.Updated, '');
+  const readAt = (book: Book) => {
+    const time = book.lastReadAt ?? new Date(book.updatedAt).getTime();
+    return Number.isFinite(time) ? time : 0;
+  };
   return books
     .filter((book) => isCurrentlyReadingBook(book) && !excludeHashes?.has(book.hash))
-    .sort((a, b) => -byRecency(a, b))
+    .sort((a, b) => readAt(b) - readAt(a) || a.hash.localeCompare(b.hash))
     .slice(0, count);
 };
 

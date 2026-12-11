@@ -258,6 +258,12 @@ describe('libraryStore', () => {
       const book = useLibraryStore.getState().getBookByHash('a');
       expect(book?.readingStatusUpdatedAt).toBe(111);
     });
+
+    test('stamps lastReadAt, the recency key of the recently-read row', () => {
+      useLibraryStore.getState().setLibrary([makeBook({ hash: 'a', lastReadAt: 111 })]);
+      useLibraryStore.getState().updateBookProgress('a', [50, 100], undefined);
+      expect(useLibraryStore.getState().getBookByHash('a')?.lastReadAt).toBeGreaterThan(111);
+    });
   });
 
   describe('updateBooks', () => {
